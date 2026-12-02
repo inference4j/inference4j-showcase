@@ -1388,3 +1388,56 @@ textarea:focus {
 .range {
   width: 100%;
 }
+
+/* -- Text to speech -- */
+
+.speech-player {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.speech-player audio {
+  flex: 1;
+  min-width: 240px;
+}
+
+.speech-phonemes {
+  margin-top: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Speak control under generated text */
+
+.speak-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  white-space: normal;
+}
+
+.speak-control .select {
+  width: auto;
+  max-width: 100%;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.85rem;
+}
+
+.speak-control .speak-status {
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+}
+
+.speak-control audio {
+  flex-basis: 100%;
+  width: 100%;
+  height: 36px;
+}
