@@ -66,7 +66,6 @@ public class VisionLanguageModelController {
 		VisionLanguageModel model = cache.get(modelName,
 				() -> VisionLanguageModel.builder()
 					.model(preset.get())
-					.maxLength(4096)
 					.build());
 		SseEmitter emitter = new SseEmitter(300_000L);
 
