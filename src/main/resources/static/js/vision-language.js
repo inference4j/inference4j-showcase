@@ -194,6 +194,10 @@ function handleEvent(event, data, responseText, bubble) {
     } catch (e) {
       // ignore parse errors
     }
+    // The answer is complete: offer to read it aloud
+    if (responseText.textContent.trim()) {
+      Speech.attachControl(bubble, () => responseText.textContent);
+    }
   } else if (event === 'error') {
     showError(data);
   }
