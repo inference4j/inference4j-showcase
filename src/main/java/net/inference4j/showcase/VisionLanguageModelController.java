@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.function.Supplier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -11,6 +12,7 @@ import io.github.inference4j.genai.ModelSources;
 import io.github.inference4j.genai.vision.VisionInput;
 import io.github.inference4j.genai.vision.VisionLanguageModel;
 import io.github.inference4j.generation.GenerationResult;
+import io.github.inference4j.generation.GenerativeModel;
 
 import jakarta.annotation.PreDestroy;
 
@@ -26,6 +28,10 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @RequestMapping("/api/vision-language")
 public class VisionLanguageModelController {
 
+	private static final Map<String, Supplier<GenerativeModel>> MODELS = Map.of(
+			"phi3-vision", ModelSources::phi3Vision,
+			"qwen3-vl-2b", ModelSources::qwen3Vl2B);
+
 	private final ModelCache cache;
 	private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
@@ -36,13 +42,18 @@ public class VisionLanguageModelController {
 	@PostMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
 	public SseEmitter generate(
 			@RequestParam("image") MultipartFile file,
-			@RequestParam("prompt") String prompt) throws IOException {
+			@RequestParam("prompt") String prompt,
+			@RequestParam(value = "model", defaultValue = "phi3-vision") String modelName) throws IOException {
 
 		if (file.isEmpty()) {
 			throw new IllegalArgumentException("Image file is required");
 		}
 		if (prompt == null || prompt.isBlank()) {
 			throw new IllegalArgumentException("Prompt is required");
+		}
+		Supplier<GenerativeModel> preset = MODELS.get(modelName);
+		if (preset == null) {
+			throw new IllegalArgumentException("Unknown model: " + modelName);
 		}
 
 		String originalName = file.getOriginalFilename();
@@ -52,9 +63,9 @@ public class VisionLanguageModelController {
 		Path tempFile = Files.createTempFile("vision-", suffix);
 		file.transferTo(tempFile.toFile());
 
-		VisionLanguageModel model = cache.get("phi3-vision",
+		VisionLanguageModel model = cache.get(modelName,
 				() -> VisionLanguageModel.builder()
-					.model(ModelSources.phi3Vision())
+					.model(preset.get())
 					.maxLength(4096)
 					.build());
 		SseEmitter emitter = new SseEmitter(300_000L);

@@ -8,6 +8,7 @@ const generateBtn = document.getElementById('generate-btn');
 const spinner = document.getElementById('spinner');
 const error = document.getElementById('error');
 const messages = document.getElementById('messages');
+const modelSelect = document.getElementById('model-select');
 
 const MAX_SIZE = 4 * 1024 * 1024;
 let selectedFile = null;
@@ -123,6 +124,7 @@ async function generate() {
     const form = new FormData();
     form.append('image', selectedFile);
     form.append('prompt', prompt);
+    form.append('model', modelSelect.value);
 
     const res = await fetch('/api/vision-language', {
       method: 'POST',

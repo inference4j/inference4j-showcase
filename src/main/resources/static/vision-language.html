@@ -11,16 +11,22 @@
     <header class="site-header">
       <a href="/" class="back-link">&larr; All demos</a>
       <h1>Vision Language</h1>
-      <p>Ask questions about images using Phi-3.5 Vision — streamed token by token.</p>
+      <p>Ask questions about images using Phi-3.5 Vision or Qwen3-VL — streamed token by token.</p>
     </header>
 
     <section class="demo-section">
       <div class="warning-banner">
-        Model is not preloaded. The first request downloads the model and may take several minutes (~3.3 GB).
+        Models are not preloaded. The first request downloads the model and may take several minutes (~3.3 GB for Phi-3.5 Vision, ~1.4 GB for Qwen3-VL).
       </div>
 
       <div class="card">
-        <label for="image-input">Upload an image <span class="text-muted">(max 4 MB)</span></label>
+        <label for="model-select">Model</label>
+        <select id="model-select" class="select">
+          <option value="phi3-vision">Phi-3.5 Vision (~3.3 GB, MIT)</option>
+          <option value="qwen3-vl-2b">Qwen3-VL 2B (~1.4 GB, Apache-2.0)</option>
+        </select>
+
+        <label for="image-input" style="margin-top: 1rem;">Upload an image <span class="text-muted">(max 4 MB)</span></label>
         <div class="drop-zone" id="drop-zone">
           <input type="file" id="image-input" accept="image/*" hidden>
           <p class="drop-zone-text">Drop an image here or <button type="button" class="link-btn" id="browse-btn">browse</button></p>
@@ -38,6 +44,7 @@
           <div class="examples">
             <button class="example-btn" data-prompt="Describe this image.">Describe</button>
             <button class="example-btn" data-prompt="What colors are prominent in this image?">Colors</button>
+            <button class="example-btn" data-prompt="Read all the text in this image.">Read text</button>
             <button class="example-btn" data-prompt="What objects can you see in this image?">Objects</button>
             <button class="example-btn" data-prompt="What is the mood or atmosphere of this image?">Mood</button>
           </div>
