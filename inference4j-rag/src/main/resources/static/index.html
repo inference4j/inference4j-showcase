@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>inference4j RAG</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container container--wide">
+    <header class="site-header">
+      <h1><span>inference4j</span> RAG</h1>
+      <p>LangChain4j applications where every model is an inference4j model in this JVM: speech to text, OCR,
+        PII redaction, embeddings, guardrails and the chat model.</p>
+    </header>
+
+    <main class="demo-groups">
+      <section class="demo-group" data-group="langchain4j" id="rag">
+        <div class="demo-group-header">
+          <h2>Retrieval-augmented generation</h2>
+          <p>Index private files, redact personal data, and answer questions with sources.</p>
+        </div>
+        <div class="demos">
+        <a href="/rag-calls.html" class="demo-card" style="--i: 0">
+        <span class="badge experimental">Experimental</span>
+        <h3>Call Recordings RAG</h3>
+        <p>Transcribe recorded support calls, redact personal data, and answer questions with a link to the moment it was said.</p>
+      </a>
+
+        <a href="/rag-paperwork.html" class="demo-card" style="--i: 1">
+        <span class="badge experimental">Experimental</span>
+        <h3>Scanned Documents RAG</h3>
+        <p>Read scanned forms with OCR, redact personal data, screen messages for prompt injection, and answer from the scans.</p>
+      </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a href="https://github.com/inference4j/inference4j">inference4j</a> &mdash; AI inference for Java
+    </footer>
+  </div>
+</body>
+</html>
