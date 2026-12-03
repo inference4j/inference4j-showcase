@@ -11,6 +11,7 @@ Interactive demos of [inference4j](https://github.com/inference4j/inference4j) â
 | Sentiment Analysis | DistilBERT (SST-2) | NLP |
 | Named Entity Recognition | DistilBERT NER | NLP |
 | Grammar Correction | CoEdit Base (Grammarly T5) | NLP |
+| Search Reranking | MiniLM-L6 (MS MARCO) / bge-reranker-v2-m3 | NLP |
 | Translation | MarianMT | NLP |
 | Summarization | DistilBART CNN | NLP |
 | Text to SQL | T5-small | NLP |
