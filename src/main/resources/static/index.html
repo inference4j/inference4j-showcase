@@ -14,10 +14,10 @@
     </header>
 
     <nav class="filters" aria-label="Filter demos by domain">
-        <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All <span class="count">27</span></button>
+        <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All <span class="count">28</span></button>
         <button type="button" class="filter-chip" data-filter="vision" aria-pressed="false">Vision <span class="count">9</span></button>
         <button type="button" class="filter-chip" data-filter="audio" aria-pressed="false">Audio <span class="count">4</span></button>
-        <button type="button" class="filter-chip" data-filter="nlp" aria-pressed="false">NLP <span class="count">10</span></button>
+        <button type="button" class="filter-chip" data-filter="nlp" aria-pressed="false">NLP <span class="count">11</span></button>
         <button type="button" class="filter-chip" data-filter="genai" aria-pressed="false">GenAI <span class="count">2</span></button>
         <button type="button" class="filter-chip" data-filter="langchain4j" aria-pressed="false">LangChain4j <span class="count">2</span></button>
     </nav>
@@ -138,27 +138,33 @@
         <p>Catch inputs that try to override an LLM's instructions, with a local DeBERTa-v3 guardrail.</p>
       </a>
 
-        <a href="/translation.html" class="demo-card" style="--i: 5">
+        <a href="/rerank.html" class="demo-card" style="--i: 5">
+        <span class="badge experimental">New</span>
+        <h3>Search Reranking</h3>
+        <p>Reorder documents by relevance to a query with MiniLM or the multilingual bge-reranker-v2-m3, side by side.</p>
+      </a>
+
+        <a href="/translation.html" class="demo-card" style="--i: 6">
         <h3>Translation</h3>
         <p>Translate English to French, German, or Spanish using MarianMT.</p>
       </a>
 
-        <a href="/grammar.html" class="demo-card" style="--i: 6">
+        <a href="/grammar.html" class="demo-card" style="--i: 7">
         <h3>Grammar Correction</h3>
         <p>Fix grammatical errors in text using CoEdit (Grammarly T5).</p>
       </a>
 
-        <a href="/summarization.html" class="demo-card" style="--i: 7">
+        <a href="/summarization.html" class="demo-card" style="--i: 8">
         <h3>Summarization</h3>
         <p>Summarize long text using BART — streamed token by token.</p>
       </a>
 
-        <a href="/text2sql.html" class="demo-card" style="--i: 8">
+        <a href="/text2sql.html" class="demo-card" style="--i: 9">
         <h3>Text to SQL</h3>
         <p>Generate SQL queries from natural language using T5 — query the Chinook database live.</p>
       </a>
 
-        <a href="/gpt2.html" class="demo-card" style="--i: 9">
+        <a href="/gpt2.html" class="demo-card" style="--i: 10">
         <h3>Text Generation</h3>
         <p>Generate text with GPT-2, SmolLM2, or Qwen2.5 — pure ONNX Runtime, streamed token by token.</p>
       </a>

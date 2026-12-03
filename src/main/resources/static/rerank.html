@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Reranking — inference4j showcase</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container container--wide">
+    <header class="site-header">
+      <a href="/" class="back-link">&larr; All demos</a>
+      <h1>Search Reranking</h1>
+      <p>Reorder documents by relevance to a query with cross-encoders: MiniLM (English) and bge-reranker-v2-m3 (multilingual), side by side.</p>
+    </header>
+
+    <section class="demo-section">
+      <div class="warning-banner">
+        Models are not preloaded. The first run downloads them: ~90 MB for MiniLM, 571 MB for bge int8 (1.1 GB for fp16).
+      </div>
+
+      <div class="card">
+        <label for="query-input">Query</label>
+        <input type="text" id="query-input" class="select" maxlength="1000" placeholder="What are you looking for?">
+
+        <label for="documents-input" style="margin-top: 1rem;">Documents <span class="text-muted">(one per line, up to 50) <span id="document-count"></span></span></label>
+        <textarea id="documents-input" class="rerank-documents" placeholder="One document per line..."></textarea>
+
+        <div class="option-row">
+          <div>
+            <label>Models</label>
+            <div class="rerank-checks">
+              <label class="rerank-check"><input type="checkbox" id="model-minilm" checked> MiniLM-L6 <span class="text-muted">(English, ~90 MB)</span></label>
+              <label class="rerank-check"><input type="checkbox" id="model-bge" checked> bge-reranker-v2-m3 <span class="text-muted">(multilingual)</span></label>
+            </div>
+          </div>
+          <div>
+            <label for="precision-select">bge weights</label>
+            <select id="precision-select" class="select">
+              <option value="int8">int8 (571 MB)</option>
+              <option value="fp16">fp16 (1.1 GB, closest to the original)</option>
+            </select>
+            <label class="rerank-check" style="margin-top: 0.6rem;"><input type="checkbox" id="stride-toggle"> Score long documents passage by passage <span class="text-muted">(stride 128, best passage)</span></label>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="rerank-btn">Rerank</button>
+          <div class="spinner" id="spinner"></div>
+          <span class="error-msg" id="error"></span>
+        </div>
+
+        <div style="margin-top: 1rem;">
+          <label>Examples</label>
+          <div class="examples">
+            <button class="example-btn" data-example="english">Relevant vs irrelevant</button>
+            <button class="example-btn" data-example="crosslingual">German query, English passages</button>
+            <button class="example-btn" data-example="chinese">Chinese</button>
+            <button class="example-btn" data-example="long">Long document (stride)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="results">
+        <label>Ranking <span class="text-muted" id="summary"></span></label>
+        <div class="rerank-disagree" id="disagree" hidden></div>
+        <div class="rerank-columns" id="columns"></div>
+        <p class="text-muted option-hint">Scores are each model's relevance as returned: the sigmoid of its logit, 0 to 1.
+          The two models' scales differ, so compare ranks rather than values. Arrows show the move from the input order.</p>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <a href="https://github.com/inference4j/inference4j">inference4j</a> &mdash; AI inference for Java
+    </footer>
+  </div>
+
+  <script src="/js/rerank.js"></script>
+</body>
+</html>
