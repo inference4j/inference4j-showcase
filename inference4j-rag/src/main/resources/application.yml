@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: inference4j-rag
+
+server:
+  port: 8081
+
+inference4j:
+  # Model cache dashboard at /inference4j/. Read-only: the showcase uses the same model cache on disk
+  dashboard:
+    enabled: true
+    read-only: true
+
+rag:
+  model-cache:
+    idle-timeout: 10m
