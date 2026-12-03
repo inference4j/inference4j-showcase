@@ -24,18 +24,6 @@ const EXAMPLES = {
       "The Rhine is one of the longest rivers in Europe.",
     ]
   },
-  chinese: {
-    query: "怎样才能睡得更好？",
-    stride: false,
-    documents: [
-      "上海是中国人口最多的城市之一。",
-      "每天固定时间上床和起床，可以帮助身体建立规律的睡眠节奏。",
-      "睡前一小时避免使用手机和电脑，屏幕的蓝光会影响入睡。",
-      "绿茶含有咖啡因和抗氧化物质。",
-      "长城全长超过两万公里。",
-      "Keep your bedroom cool, dark and quiet to sleep better.",
-    ]
-  },
   long: {
     query: "How long is the battery warranty?",
     stride: true,
