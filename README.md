@@ -26,8 +26,17 @@ Interactive demos of [inference4j](https://github.com/inference4j/inference4j) â
 | Text to Speech | Kitten TTS 2 nano / Kokoro 82M | Audio |
 | Text Generation | Phi-3 Mini / DeepSeek-R1 1.5B | GenAI |
 | Vision-Language (with read-aloud) | Phi-3.5 Vision / Qwen3-VL 2B | GenAI |
-| Call Recordings RAG | Moonshine + Silero VAD, GLiNER PII, nomic-embed, Phi-4-mini | LangChain4j |
-| Scanned Documents RAG | PP-OCRv6, GLiNER PII, DeBERTa guardrail, nomic-embed, Phi-4-mini | LangChain4j |
+
+## RAG and LangChain4j examples
+
+The RAG examples with LangChain4j (call recordings and scanned documents) are a separate app in
+[`inference4j-rag/`](inference4j-rag/README.md), meant to run locally:
+
+```bash
+./gradlew -p inference4j-rag bootRun
+```
+
+Then open http://localhost:8081.
 
 ## Prerequisites
 
