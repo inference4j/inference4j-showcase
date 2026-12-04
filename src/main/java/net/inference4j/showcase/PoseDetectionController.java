@@ -82,9 +82,11 @@ public class PoseDetectionController {
 	}
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 
-	public PoseDetectionController(ModelCache cache) {
+	public PoseDetectionController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	@GetMapping("/models")
@@ -107,9 +109,9 @@ public class PoseDetectionController {
 		ModelOption option = MODELS.getOrDefault(model, MODELS.get("rtmo-s"));
 		PoseDetector detector = cache.get("pose-" + option.id(), option.factory());
 
-		long start = System.nanoTime();
-		List<Pose> poses = detector.detect(image, threshold);
-		long millis = (System.nanoTime() - start) / 1_000_000;
+		var timed = timer.measure("pose-detection", "pose-" + option.id(), () -> detector.detect(image, threshold));
+		List<Pose> poses = timed.value();
+		long millis = timed.millis();
 
 		// One colour per person; the annotator draws on a copy, so each call adds one skeleton
 		float strokeWidth = Math.max(2f, Math.min(image.getWidth(), image.getHeight()) / 200f);

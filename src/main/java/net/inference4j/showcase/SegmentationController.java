@@ -82,9 +82,11 @@ public class SegmentationController {
 	};
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 
-	public SegmentationController(ModelCache cache) {
+	public SegmentationController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	// --- Click to segment ---
@@ -94,9 +96,10 @@ public class SegmentationController {
 	public EncodeResult encode(@RequestParam("image") MultipartFile file) throws IOException {
 		BufferedImage image = fitWithin(readImage(file));
 
-		long start = System.nanoTime();
-		ImageFeatures features = segmenter().encode(image);
-		long millis = (System.nanoTime() - start) / 1_000_000;
+		Sam2Segmenter segmenter = segmenter();
+		var timed = timer.measure("segmentation-encode", "sam2.1-hiera-tiny", () -> segmenter.encode(image));
+		ImageFeatures features = timed.value();
+		long millis = timed.millis();
 
 		String id = UUID.randomUUID().toString();
 		synchronized (sessions) {
@@ -116,9 +119,11 @@ public class SegmentationController {
 		}
 		Prompt prompt = toPrompt(request);
 
-		long start = System.nanoTime();
-		List<SegmentationMask> masks = segmenter().segmentCandidates(session.features(), prompt);
-		long millis = (System.nanoTime() - start) / 1_000_000;
+		Sam2Segmenter segmenter = segmenter();
+		var timed = timer.measure("segmentation-decode", "sam2.1-hiera-tiny",
+				() -> segmenter.segmentCandidates(session.features(), prompt));
+		List<SegmentationMask> masks = timed.value();
+		long millis = timed.millis();
 
 		List<Candidate> candidates = masks.stream()
 				.map(m -> new Candidate(png(maskImage(m)), m.score(), m.area()))
@@ -173,16 +178,18 @@ public class SegmentationController {
 	public DetectResult detect(@RequestParam("image") MultipartFile file) throws IOException {
 		BufferedImage image = fitWithin(readImage(file));
 
+		ObjectDetector detector = detector();
+		Sam2Segmenter sam = segmenter();
 		long start = System.nanoTime();
-		List<Detection> detections = detector().detect(image).stream()
+		List<Detection> detections = timer.time("segmentation-detect", "detector-dfine-small-cpu",
+				() -> detector.detect(image)).stream()
 				.filter(d -> d.confidence() >= MIN_CONFIDENCE)
 				.limit(MAX_OBJECTS)
 				.toList();
 		long detectMillis = (System.nanoTime() - start) / 1_000_000;
 
 		start = System.nanoTime();
-		Sam2Segmenter sam = segmenter();
-		ImageFeatures features = sam.encode(image);
+		ImageFeatures features = timer.time("segmentation-encode", "sam2.1-hiera-tiny", () -> sam.encode(image));
 		long encodeMillis = (System.nanoTime() - start) / 1_000_000;
 
 		start = System.nanoTime();
@@ -191,7 +198,8 @@ public class SegmentationController {
 		List<SegmentationMask> masks = new ArrayList<>();
 		for (int i = 0; i < detections.size(); i++) {
 			Detection d = detections.get(i);
-			SegmentationMask mask = sam.segment(features, Prompt.box(d.box()));
+			SegmentationMask mask = timer.time("segmentation-decode", "sam2.1-hiera-tiny",
+					() -> sam.segment(features, Prompt.box(d.box())));
 			masks.add(mask);
 			Color color = PALETTE[i % PALETTE.length];
 			overlay = mask.overlay(overlay, color);

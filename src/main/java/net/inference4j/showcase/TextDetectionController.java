@@ -26,10 +26,12 @@ import org.springframework.web.multipart.MultipartFile;
 public class TextDetectionController {
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 	private final Accelerators accelerators;
 
-	public TextDetectionController(ModelCache cache, Accelerators accelerators) {
+	public TextDetectionController(ModelCache cache, InferenceTimer timer, Accelerators accelerators) {
 		this.cache = cache;
+		this.timer = timer;
 		this.accelerators = accelerators;
 	}
 
@@ -45,9 +47,9 @@ public class TextDetectionController {
 		var detector = cache.get("craft-" + resolved, () -> CraftTextDetector.builder()
 				.sessionOptions(accelerators.sessionOptions(resolved))
 				.build());
-		long start = System.nanoTime();
-		var regions = detector.detect(image);
-		long millis = (System.nanoTime() - start) / 1_000_000;
+		var timed = timer.measure("text-detection", "craft-" + resolved, () -> detector.detect(image));
+		var regions = timed.value();
+		long millis = timed.millis();
 
 		var annotated = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_3BYTE_BGR);
 		Graphics2D g = annotated.createGraphics();

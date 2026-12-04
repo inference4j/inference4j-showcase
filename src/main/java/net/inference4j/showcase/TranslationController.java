@@ -24,10 +24,12 @@ public class TranslationController {
 	private static final Set<String> KNOWN_TARGETS = Set.of("fr", "de", "es");
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 	private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-	public TranslationController(ModelCache cache) {
+	public TranslationController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	@PostMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
@@ -47,13 +49,15 @@ public class TranslationController {
 						.modelId("inference4j/opus-mt-en-" + target)
 						.maxNewTokens(200)
 						.build());
-				GenerationResult result = translator.translate(request.text(), token -> {
+				InferenceTimer.Stream timing = timer.stream("translation", key, "tokens");
+				GenerationResult result = translator.translate(request.text(), timing.wrap(token -> {
 					try {
 						emitter.send(SseEmitter.event().name("token").data(token));
 					} catch (Exception e) {
 						throw new RuntimeException(e);
 					}
-				});
+				}));
+				timing.done(result.generatedTokens());
 				emitter.send(SseEmitter.event().name("done").data(
 					Map.of("tokenCount", result.generatedTokens(),
 						   "durationMillis", result.duration().toMillis())

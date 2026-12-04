@@ -50,11 +50,14 @@ public class LiveTranscriptionHandler extends AbstractWebSocketHandler {
 	private static final String SAMPLE_RATE = "sampleRate";
 	private static final String MODEL = "model";
 	private static final String TIMING = "timing";
+	private static final String TIMINGS = "timings";
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 
-	public LiveTranscriptionHandler(ModelCache cache) {
+	public LiveTranscriptionHandler(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	@Override
@@ -98,6 +101,7 @@ public class LiveTranscriptionHandler extends AbstractWebSocketHandler {
 		rawSession.getAttributes().put(SAMPLE_RATE, sampleRate);
 		rawSession.getAttributes().put(MODEL, model);
 		rawSession.getAttributes().put(TIMING, timing);
+		rawSession.getAttributes().put(TIMINGS, timer.session("live-transcription", "moonshine-" + model));
 		rawSession.getAttributes().put("decorated", session);
 		session.sendMessage(new TextMessage("{\"type\":\"ready\"}"));
 		log.info("Live transcription started: model={}, sampleRate={}", model, sampleRate);
@@ -121,7 +125,8 @@ public class LiveTranscriptionHandler extends AbstractWebSocketHandler {
 		long[] timing = (long[]) rawSession.getAttributes().get(TIMING);
 		timing[0] = System.nanoTime();
 		try {
-			stream.addAudio(samples, (Integer) rawSession.getAttributes().get(SAMPLE_RATE));
+			int sampleRate = (Integer) rawSession.getAttributes().get(SAMPLE_RATE);
+			timings(rawSession).time((double) samples.length / sampleRate, () -> stream.addAudio(samples, sampleRate));
 		}
 		catch (RuntimeException e) {
 			log.warn("Live transcription failed", e);
@@ -139,7 +144,7 @@ public class LiveTranscriptionHandler extends AbstractWebSocketHandler {
 		if (stream != null && "stop".equals(message.getPayload().trim())) {
 			long[] timing = (long[]) rawSession.getAttributes().get(TIMING);
 			timing[0] = System.nanoTime();
-			stream.flush();
+			timings(rawSession).time(0, stream::flush);
 		}
 	}
 
@@ -154,6 +159,10 @@ public class LiveTranscriptionHandler extends AbstractWebSocketHandler {
 				log.debug("Error closing stream", e);
 			}
 		}
+		InferenceTimer.Session timings = (InferenceTimer.Session) rawSession.getAttributes().remove(TIMINGS);
+		if (timings != null) {
+			timings.close();
+		}
 		log.info("Live transcription ended: {}", status);
 	}
 
@@ -164,6 +173,10 @@ public class LiveTranscriptionHandler extends AbstractWebSocketHandler {
 	/** One detector per model: streams of one recognizer are serialized, so they can share it safely. */
 	private SileroVadDetector vad(String model) {
 		return cache.get("silero-vad-live-" + model, () -> SileroVadDetector.builder().build());
+	}
+
+	private static InferenceTimer.Session timings(WebSocketSession rawSession) {
+		return (InferenceTimer.Session) rawSession.getAttributes().get(TIMINGS);
 	}
 
 	private static WebSocketSession decorated(WebSocketSession rawSession) {

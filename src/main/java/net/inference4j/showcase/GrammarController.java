@@ -13,16 +13,18 @@ import org.springframework.web.bind.annotation.RestController;
 public class GrammarController {
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 
-	public GrammarController(ModelCache cache) {
+	public GrammarController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	@PostMapping
 	public CorrectionResult correct(@RequestBody String text) {
 		var corrector = cache.get("coedit-base",
 				() -> CoeditGrammarCorrector.coeditBase().build());
-		GenerationResult result = corrector.correct(text, token -> {});
+		GenerationResult result = timer.time("grammar", "coedit-base", () -> corrector.correct(text, token -> {}));
 		return new CorrectionResult(result.text(), result.generatedTokens(),
 				result.duration().toMillis());
 	}

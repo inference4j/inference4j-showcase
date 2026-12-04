@@ -33,10 +33,12 @@ public class VisionLanguageModelController {
 			"qwen3-vl-2b", ModelSources::qwen3Vl2B);
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 	private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-	public VisionLanguageModelController(ModelCache cache) {
+	public VisionLanguageModelController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	@PostMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
@@ -71,14 +73,16 @@ public class VisionLanguageModelController {
 
 		executor.submit(() -> {
 			try {
+				InferenceTimer.Stream timing = timer.stream("vision-language", modelName, "tokens");
 				GenerationResult result = model.generate(
-						new VisionInput(tempFile, prompt), token -> {
+						new VisionInput(tempFile, prompt), timing.wrap(token -> {
 					try {
 						emitter.send(SseEmitter.event().name("token").data(token));
 					} catch (Exception e) {
 						throw new RuntimeException(e);
 					}
-				});
+				}));
+				timing.done(result.generatedTokens());
 				emitter.send(SseEmitter.event().name("done").data(
 					Map.of("tokenCount", result.generatedTokens(),
 						   "durationMillis", result.duration().toMillis())

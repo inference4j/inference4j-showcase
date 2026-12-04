@@ -20,9 +20,11 @@ import org.springframework.web.multipart.MultipartFile;
 public class VisualSearchController {
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 
-	public VisualSearchController(ModelCache cache) {
+	public VisualSearchController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	@PostMapping
@@ -42,7 +44,7 @@ public class VisualSearchController {
 			throw new IllegalArgumentException("At least one label is required");
 		}
 		var classifier = cache.get("clip", () -> ClipClassifier.builder().build());
-		return classifier.classify(image, candidateLabels);
+		return timer.time("visual-search", "clip", () -> classifier.classify(image, candidateLabels));
 	}
 
 }

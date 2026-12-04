@@ -16,9 +16,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class PromptInjectionController {
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 
-	public PromptInjectionController(ModelCache cache) {
+	public PromptInjectionController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	record InjectionResponse(boolean injection, float probability, float threshold, long millis) {
@@ -31,9 +33,9 @@ public class PromptInjectionController {
 		}
 		PromptInjectionDetector detector = cache.get("prompt-injection",
 				() -> DebertaPromptInjectionDetector.builder().build());
-		long start = System.nanoTime();
-		InjectionCheck check = detector.check(text);
-		long millis = (System.nanoTime() - start) / 1_000_000;
+		var timed = timer.measure("prompt-injection", "prompt-injection", () -> detector.check(text));
+		InjectionCheck check = timed.value();
+		long millis = timed.millis();
 		return new InjectionResponse(check.isInjection(), check.probability(), check.threshold(), millis);
 	}
 

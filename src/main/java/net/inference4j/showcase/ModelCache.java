@@ -33,8 +33,9 @@ public class ModelCache {
 				return existing;
 			}
 			log.info("Loading model: {}", k);
+			long start = System.nanoTime();
 			Object model = factory.get();
-			log.info("Model loaded: {}", k);
+			log.info("Model loaded: {} in {} ms", k, (System.nanoTime() - start) / 1_000_000);
 			return new CacheEntry(model);
 		});
 		return (T) entry.model;

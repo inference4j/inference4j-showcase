@@ -27,9 +27,11 @@ public class ImageClassificationController {
 	);
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 
-	public ImageClassificationController(ModelCache cache) {
+	public ImageClassificationController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	@PostMapping
@@ -46,7 +48,7 @@ public class ImageClassificationController {
 		if (image == null) {
 			throw new IllegalArgumentException("Unsupported image format");
 		}
-		return classifier.classify(image, 5);
+		return timer.time("image-classification", model, () -> classifier.classify(image, 5));
 	}
 
 }

@@ -19,9 +19,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class PiiController {
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 
-	public PiiController(ModelCache cache) {
+	public PiiController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	record PiiRequest(String text, List<String> labels) {
@@ -39,9 +41,9 @@ public class PiiController {
 		// 0.3 is the threshold the PII model's authors recommend
 		ZeroShotEntityRecognizer recognizer = cache.get("gliner-pii",
 				() -> GlinerEntityRecognizer.pii().threshold(0.3f).build());
-		long start = System.nanoTime();
-		List<NamedEntity> entities = recognizer.recognize(request.text(), labels);
-		long millis = (System.nanoTime() - start) / 1_000_000;
+		var timed = timer.measure("pii", "gliner-pii", () -> recognizer.recognize(request.text(), labels));
+		List<NamedEntity> entities = timed.value();
+		long millis = timed.millis();
 		return new PiiResponse(entities, redact(request.text(), entities), millis);
 	}
 
