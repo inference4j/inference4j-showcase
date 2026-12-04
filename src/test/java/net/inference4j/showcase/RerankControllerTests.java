@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -24,6 +25,7 @@ import static org.mockito.Mockito.when;
 
 /** The reranking endpoint with stand-in rerankers: no model is downloaded. */
 @WebMvcTest(RerankController.class)
+@Import(InferenceTimer.class)
 class RerankControllerTests {
 
 	@Autowired
@@ -116,6 +118,20 @@ class RerankControllerTests {
 				.hasStatus(400);
 		}
 		verifyNoInteractions(cache);
+	}
+
+	@Test
+	void reportsEachInferenceCallInServerTiming() {
+		var result = mvc.post()
+			.uri("/api/rerank")
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{"query": "pets", "documents": ["a dog", "a cat"], "models": ["bge", "minilm"]}""")
+			.exchange();
+
+		assertThat(result).hasStatusOk();
+		assertThat(result.getResponse().getHeader("Server-Timing"))
+			.matches("rerank;dur=\\d+\\.\\d;desc=\"rerank-minilm\", rerank;dur=\\d+\\.\\d;desc=\"rerank-bge-int8\"");
 	}
 
 	/** Scores a document by the first keyword it contains, 0 when none. */

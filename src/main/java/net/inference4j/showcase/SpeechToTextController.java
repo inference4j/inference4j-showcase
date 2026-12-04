@@ -21,9 +21,11 @@ import org.springframework.web.multipart.MultipartFile;
 public class SpeechToTextController {
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 
-	public SpeechToTextController(ModelCache cache) {
+	public SpeechToTextController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	/**
@@ -44,7 +46,7 @@ public class SpeechToTextController {
 		try {
 			file.transferTo(tmp);
 			return switch (model) {
-				case "wav2vec2" -> timed(wav2vec2(), tmp, null);
+				case "wav2vec2" -> timed("wav2vec2", wav2vec2(), tmp, null);
 				case "wav2vec2-punctuated" -> punctuated(tmp);
 				case "whisper" -> whisper(tmp);
 				default -> throw new IllegalArgumentException("Unknown model: " + model);
@@ -63,8 +65,8 @@ public class SpeechToTextController {
 		// The cache owns both models, so this per-request decorator is deliberately not closed:
 		// closing it would close the cached recognizer and punctuation model.
 		var punctuated = new PunctuatedSpeechRecognizer(recognizer, punctuation);
-		String raw = recognizer.transcribe(audio).text();
-		return timed(punctuated, audio, raw);
+		String raw = timer.time("speech-to-text", "wav2vec2", () -> recognizer.transcribe(audio).text());
+		return timed("wav2vec2+punct-cap-seg", punctuated, audio, raw);
 	}
 
 	private SpeechToTextResponse whisper(Path audio) {
@@ -72,19 +74,17 @@ public class SpeechToTextController {
 				() -> WhisperSpeechModel.builder()
 					.modelId("inference4j/whisper-small-genai")
 					.build());
-		long start = System.nanoTime();
-		String text = whisper.transcribe(audio).text();
-		return new SpeechToTextResponse(text, null, (System.nanoTime() - start) / 1_000_000);
+		var timed = timer.measure("speech-to-text", "whisper-small", () -> whisper.transcribe(audio).text());
+		return new SpeechToTextResponse(timed.value(), null, timed.millis());
 	}
 
 	private SpeechRecognizer wav2vec2() {
 		return cache.get("wav2vec2", () -> Wav2Vec2Recognizer.builder().build());
 	}
 
-	private static SpeechToTextResponse timed(SpeechRecognizer recognizer, Path audio, String raw) {
-		long start = System.nanoTime();
-		String text = recognizer.transcribe(audio).text();
-		return new SpeechToTextResponse(text, raw, (System.nanoTime() - start) / 1_000_000);
+	private SpeechToTextResponse timed(String model, SpeechRecognizer recognizer, Path audio, String raw) {
+		var timed = timer.measure("speech-to-text", model, () -> recognizer.transcribe(audio).text());
+		return new SpeechToTextResponse(timed.value(), raw, timed.millis());
 	}
 
 }

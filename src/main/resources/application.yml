@@ -41,3 +41,7 @@ inference4j:
 showcase:
   model-cache:
     idle-timeout: 10m
+  # Logs the time of each inference call (logger net.inference4j.showcase.InferenceTimer) and adds a Server-Timing
+  # header to non-streamed responses
+  timing:
+    enabled: true

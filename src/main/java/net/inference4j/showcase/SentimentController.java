@@ -15,16 +15,18 @@ import org.springframework.web.bind.annotation.RestController;
 public class SentimentController {
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 
-	public SentimentController(ModelCache cache) {
+	public SentimentController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	@PostMapping
 	public List<TextClassification> analyze(@RequestBody String text) {
 		var classifier = cache.get("distilbert-sentiment",
 				() -> DistilBertTextClassifier.builder().build());
-		return classifier.classify(text);
+		return timer.time("sentiment", "distilbert-sentiment", () -> classifier.classify(text));
 	}
 
 }

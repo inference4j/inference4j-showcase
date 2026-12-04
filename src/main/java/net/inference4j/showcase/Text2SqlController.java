@@ -56,11 +56,13 @@ public class Text2SqlController {
 	);
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 	private final JdbcTemplate jdbc;
 	private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-	public Text2SqlController(ModelCache cache, JdbcTemplate jdbc) {
+	public Text2SqlController(ModelCache cache, InferenceTimer timer, JdbcTemplate jdbc) {
 		this.cache = cache;
+		this.timer = timer;
 		this.jdbc = jdbc;
 	}
 
@@ -77,13 +79,15 @@ public class Text2SqlController {
 			try {
 				T5SqlGenerator generator = cache.get("t5sql-" + model, () -> buildGenerator(model));
 				String schema = "t5-large".equals(model) ? SCHEMA_SPIDER : SCHEMA_DDL;
-				GenerationResult result = generator.generateSql(request.question(), schema, token -> {
+				InferenceTimer.Stream timing = timer.stream("text2sql", "t5sql-" + model, "tokens");
+				GenerationResult result = generator.generateSql(request.question(), schema, timing.wrap(token -> {
 					try {
 						emitter.send(SseEmitter.event().name("token").data(token));
 					} catch (Exception e) {
 						throw new RuntimeException(e);
 					}
-				});
+				}));
+				timing.done(result.generatedTokens());
 				emitter.send(SseEmitter.event().name("done").data(
 					Map.of("sql", result.text(),
 						   "tokenCount", result.generatedTokens(),

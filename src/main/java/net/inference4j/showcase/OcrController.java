@@ -36,10 +36,12 @@ public class OcrController {
 	private static final Color ACCENT = new Color(79, 70, 229);
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 	private final Accelerators accelerators;
 
-	public OcrController(ModelCache cache, Accelerators accelerators) {
+	public OcrController(ModelCache cache, InferenceTimer timer, Accelerators accelerators) {
 		this.cache = cache;
+		this.timer = timer;
 		this.accelerators = accelerators;
 	}
 
@@ -72,9 +74,9 @@ public class OcrController {
 			return OcrPipeline.builder().detector(textDetector).recognizer(recognizer).build();
 		});
 
-		long start = System.nanoTime();
-		List<TextLine> textLines = ocr.read(image);
-		long millis = (System.nanoTime() - start) / 1_000_000;
+		var timed = timer.measure("ocr", key, () -> ocr.read(image));
+		List<TextLine> textLines = timed.value();
+		long millis = timed.millis();
 
 		List<Line> lines = new ArrayList<>();
 		for (int i = 0; i < textLines.size(); i++) {

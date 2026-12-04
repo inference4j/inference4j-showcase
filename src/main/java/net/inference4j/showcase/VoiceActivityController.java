@@ -21,9 +21,11 @@ import org.springframework.web.multipart.MultipartFile;
 public class VoiceActivityController {
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 
-	public VoiceActivityController(ModelCache cache) {
+	public VoiceActivityController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	@PostMapping
@@ -34,7 +36,7 @@ public class VoiceActivityController {
 			float duration = audioDuration(tmp);
 			var detector = cache.get("silero-vad",
 					() -> SileroVadDetector.builder().build());
-			var segments = detector.detect(tmp);
+			var segments = timer.time("voice-activity", "silero-vad", () -> detector.detect(tmp));
 			return new VadResult(duration, segments);
 		}
 		finally {

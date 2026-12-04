@@ -42,9 +42,11 @@ public class RerankController {
 	private static final Set<String> PRECISIONS = Set.of("int8", "fp16");
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 
-	public RerankController(ModelCache cache) {
+	public RerankController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	/**
@@ -91,9 +93,9 @@ public class RerankController {
 			String name = bge ? "bge-reranker-v2-m3 (" + precision + ")" : "MiniLM-L6 (MS MARCO)";
 			String key = "rerank-" + (bge ? "bge-" + precision : "minilm") + (request.strided() ? "-stride" : "");
 			SearchReranker reranker = cache.get(key, factory(bge, precision, request.strided()));
-			long start = System.nanoTime();
-			float[] scores = reranker.scoreBatch(query, documents);
-			long nanos = System.nanoTime() - start;
+			var timed = timer.measure("rerank", key, () -> reranker.scoreBatch(query, documents));
+			float[] scores = timed.value();
+			long nanos = timed.nanos();
 			results.add(new ModelRanking(model, name, nanos / 1_000_000,
 					Math.round(nanos / 1e5 / documents.size()) / 10.0, rank(documents, scores)));
 		}

@@ -95,10 +95,12 @@ public class ObjectDetectionController {
 	}
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 	private final Accelerators accelerators;
 
-	public ObjectDetectionController(ModelCache cache, Accelerators accelerators) {
+	public ObjectDetectionController(ModelCache cache, InferenceTimer timer, Accelerators accelerators) {
 		this.cache = cache;
+		this.timer = timer;
 		this.accelerators = accelerators;
 	}
 
@@ -120,11 +122,12 @@ public class ObjectDetectionController {
 
 		ModelOption option = MODELS.getOrDefault(model, MODELS.get("dfine-small"));
 		String resolved = accelerators.resolve(device, option.coreMl());
-		ObjectDetector detector = cache.get("detector-" + option.id() + "-" + resolved,
+		String key = "detector-" + option.id() + "-" + resolved;
+		ObjectDetector detector = cache.get(key,
 				() -> option.factory().apply(accelerators.sessionOptions(resolved, option.coreMl())));
-		long start = System.nanoTime();
-		var detections = detector.detect(image);
-		long millis = (System.nanoTime() - start) / 1_000_000;
+		var timed = timer.measure("object-detection", key, () -> detector.detect(image));
+		var detections = timed.value();
+		long millis = timed.millis();
 
 		var annotated = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_3BYTE_BGR);
 		Graphics2D g = annotated.createGraphics();

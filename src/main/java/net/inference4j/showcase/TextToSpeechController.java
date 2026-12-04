@@ -62,11 +62,13 @@ public class TextToSpeechController {
 			"kokoro", new Preset("af_heart", 0, p -> KokoroSynthesizer.builder().phonemizer(p).build()));
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 	private final ExecutorService executor = Executors.newFixedThreadPool(2);
 	private EnglishPhonemizer phonemizer;
 
-	public TextToSpeechController(ModelCache cache) {
+	public TextToSpeechController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	/**
@@ -111,15 +113,15 @@ public class TextToSpeechController {
 		Preset preset = preset(model);
 		SpeechOptions options = options(request);
 		SpeechSynthesizer synthesizer = synthesizer(model, preset);
-		long start = System.nanoTime();
-		AudioData audio;
+		InferenceTimer.Timed<AudioData> timed;
 		try {
-			audio = synthesizer.synthesize(request.text(), options);
+			timed = timer.measure("text-to-speech", "tts-" + model, () -> synthesizer.synthesize(request.text(), options));
 		}
 		catch (IllegalArgumentException e) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
 		}
-		long synthesisMillis = (System.nanoTime() - start) / 1_000_000;
+		AudioData audio = timed.value();
+		long synthesisMillis = timed.millis();
 		return ResponseEntity.ok()
 			.contentType(MediaType.parseMediaType("audio/wav"))
 			.header("X-Synthesis-Millis", Long.toString(synthesisMillis))
@@ -144,7 +146,8 @@ public class TextToSpeechController {
 				SpeechSynthesizer synthesizer = synthesizer(model, preset);
 				AtomicInteger chunks = new AtomicInteger();
 				AtomicLong audioMillis = new AtomicLong();
-				synthesizer.synthesize(request.text(), options, chunk -> {
+				InferenceTimer.Stream timing = timer.stream("text-to-speech", "tts-" + model, "chunks");
+				synthesizer.synthesize(request.text(), options, timing.wrap(chunk -> {
 					long chunkMillis = millis(chunk.audio());
 					chunks.incrementAndGet();
 					audioMillis.addAndGet(chunkMillis);
@@ -157,7 +160,8 @@ public class TextToSpeechController {
 						// the page went away: stop synthesizing
 						throw new RuntimeException(e);
 					}
-				});
+				}));
+				timing.done();
 				long pauses = (long) preset.pauseMillis() * Math.max(0, chunks.get() - 1);
 				emitter.send(SseEmitter.event().name("done").data(new DoneEvent(chunks.get(),
 						audioMillis.get() + pauses, (System.nanoTime() - start) / 1_000_000, preset.pauseMillis())));

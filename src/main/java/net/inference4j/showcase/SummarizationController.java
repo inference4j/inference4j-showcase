@@ -24,10 +24,12 @@ public class SummarizationController {
 	private static final Set<String> KNOWN_MODELS = Set.of("distilbart-cnn", "bart-large-cnn");
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 	private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-	public SummarizationController(ModelCache cache) {
+	public SummarizationController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	@PostMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
@@ -42,13 +44,15 @@ public class SummarizationController {
 		executor.submit(() -> {
 			try {
 				BartSummarizer summarizer = cache.get(model, () -> buildSummarizer(model));
-				GenerationResult result = summarizer.summarize(request.text(), token -> {
+				InferenceTimer.Stream timing = timer.stream("summarization", model, "tokens");
+				GenerationResult result = summarizer.summarize(request.text(), timing.wrap(token -> {
 					try {
 						emitter.send(SseEmitter.event().name("token").data(token));
 					} catch (Exception e) {
 						throw new RuntimeException(e);
 					}
-				});
+				}));
+				timing.done(result.generatedTokens());
 				emitter.send(SseEmitter.event().name("done").data(
 					Map.of("tokenCount", result.generatedTokens(),
 						   "durationMillis", result.duration().toMillis())

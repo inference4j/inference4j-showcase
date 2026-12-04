@@ -18,9 +18,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class ZeroShotController {
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 
-	public ZeroShotController(ModelCache cache) {
+	public ZeroShotController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	record ZeroShotRequest(String text, List<String> labels, String model, boolean multiLabel) {
@@ -38,14 +40,14 @@ public class ZeroShotController {
 		boolean large = "large".equals(request.model());
 		// The template and the label mode are fixed per classifier, and each classifier loads its own model:
 		// the page offers two models and two modes, so at most four are cached
-		ZeroShotTextClassifier classifier = cache.get(
-				"zero-shot-" + (large ? "large" : "base") + (request.multiLabel() ? "-multi" : "-single"),
+		String key = "zero-shot-" + (large ? "large" : "base") + (request.multiLabel() ? "-multi" : "-single");
+		ZeroShotTextClassifier classifier = cache.get(key,
 				() -> (large ? DebertaZeroShotClassifier.large() : DebertaZeroShotClassifier.base())
 						.multiLabel(request.multiLabel())
 						.build());
-		long start = System.nanoTime();
-		List<TextClassification> results = classifier.classify(request.text(), labels);
-		long millis = (System.nanoTime() - start) / 1_000_000;
+		var timed = timer.measure("zero-shot", key, () -> classifier.classify(request.text(), labels));
+		List<TextClassification> results = timed.value();
+		long millis = timed.millis();
 		return new ZeroShotResponse(results, millis, large ? "DeBERTa-v3 large" : "DeBERTa-v3 base",
 				"This text is about {}.");
 	}

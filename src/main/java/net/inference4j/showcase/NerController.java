@@ -19,9 +19,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class NerController {
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 
-	public NerController(ModelCache cache) {
+	public NerController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	record NerRequest(String text, String model, List<String> labels) {
@@ -42,14 +44,12 @@ public class NerController {
 			}
 			ZeroShotEntityRecognizer recognizer = cache.get("gliner-small",
 					() -> GlinerEntityRecognizer.small().build());
-			long start = System.nanoTime();
-			List<NamedEntity> entities = recognizer.recognize(request.text(), labels);
-			return new NerResponse(entities, (System.nanoTime() - start) / 1_000_000, "GLiNER small v2.1");
+			var timed = timer.measure("ner", "gliner-small", () -> recognizer.recognize(request.text(), labels));
+			return new NerResponse(timed.value(), timed.millis(), "GLiNER small v2.1");
 		}
 		var recognizer = cache.get("distilbert-ner", () -> BertNerRecognizer.builder().build());
-		long start = System.nanoTime();
-		List<NamedEntity> entities = recognizer.recognize(request.text());
-		return new NerResponse(entities, (System.nanoTime() - start) / 1_000_000, "DistilBERT NER");
+		var timed = timer.measure("ner", "distilbert-ner", () -> recognizer.recognize(request.text()));
+		return new NerResponse(timed.value(), timed.millis(), "DistilBERT NER");
 	}
 
 }

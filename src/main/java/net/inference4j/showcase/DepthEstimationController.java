@@ -22,9 +22,11 @@ import org.springframework.web.multipart.MultipartFile;
 public class DepthEstimationController {
 
 	private final ModelCache cache;
+	private final InferenceTimer timer;
 
-	public DepthEstimationController(ModelCache cache) {
+	public DepthEstimationController(ModelCache cache, InferenceTimer timer) {
 		this.cache = cache;
+		this.timer = timer;
 	}
 
 	@PostMapping(produces = MediaType.IMAGE_PNG_VALUE)
@@ -39,7 +41,7 @@ public class DepthEstimationController {
 		Colormap colormap = parseColormap(colormapName);
 
 		var estimator = cache.get("depth-anything", () -> DepthAnythingEstimator.builder().build());
-		DepthMap depth = estimator.estimate(image);
+		DepthMap depth = timer.time("depth-estimation", "depth-anything", () -> estimator.estimate(image));
 
 		// Depth values are relative inverse depth on a per-image scale, so the
 		// colormap rescales to this map's own range rather than a fixed one.
