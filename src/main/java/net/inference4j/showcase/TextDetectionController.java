@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/api/text-detection")
+@RequestMapping("/api/vision/text-detection")
 public class TextDetectionController {
 
 	private final ModelCache cache;

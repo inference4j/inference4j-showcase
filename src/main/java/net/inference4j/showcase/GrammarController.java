@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/grammar")
+@RequestMapping("/api/nlp/grammar")
 public class GrammarController {
 
 	private final ModelCache cache;

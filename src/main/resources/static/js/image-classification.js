@@ -87,7 +87,7 @@ async function classify() {
     form.append('image', selectedFile);
     form.append('model', modelSelect.value);
 
-    const res = await fetch('/api/image-classification', {
+    const res = await fetch('/api/vision/image-classification', {
       method: 'POST',
       body: form
     });

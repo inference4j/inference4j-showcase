@@ -27,7 +27,7 @@ async function analyze() {
   results.classList.remove('visible');
 
   try {
-    const res = await fetch('/api/sentiment', {
+    const res = await fetch('/api/nlp/sentiment', {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain' },
       body: text

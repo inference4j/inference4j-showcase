@@ -58,7 +58,7 @@ async function start() {
 
     setStatus(`Loading Moonshine ${modelSelect.value}…`, true);
     const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
-    socket = new WebSocket(`${protocol}://${location.host}/ws/live-transcription?model=${modelSelect.value}&sampleRate=${sampleRate}`);
+    socket = new WebSocket(`${protocol}://${location.host}/ws/audio/live-transcription?model=${modelSelect.value}&sampleRate=${sampleRate}`);
     socket.binaryType = 'arraybuffer';
     socket.onmessage = event => handleEvent(JSON.parse(event.data));
     socket.onerror = () => showError('Connection error');

@@ -43,7 +43,7 @@ async function generate() {
   assistantBubble.scrollIntoView({ behavior: 'smooth', block: 'end' });
 
   try {
-    const res = await fetch('/api/gpt2', {
+    const res = await fetch('/api/nlp/gpt2', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt, model: modelSelect.value })

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/api/visual-search")
+@RequestMapping("/api/vision/visual-search")
 public class VisualSearchController {
 
 	private final ModelCache cache;

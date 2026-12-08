@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
-@RequestMapping("/api/prompt-injection")
+@RequestMapping("/api/nlp/prompt-injection")
 public class PromptInjectionController {
 
 	private final ModelCache cache;

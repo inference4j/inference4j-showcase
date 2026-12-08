@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
-@RequestMapping("/api/zero-shot")
+@RequestMapping("/api/nlp/zero-shot")
 public class ZeroShotController {
 
 	private final ModelCache cache;

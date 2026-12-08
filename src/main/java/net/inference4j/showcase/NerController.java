@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
-@RequestMapping("/api/ner")
+@RequestMapping("/api/nlp/ner")
 public class NerController {
 
 	private final ModelCache cache;

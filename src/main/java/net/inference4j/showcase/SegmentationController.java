@@ -42,7 +42,7 @@ import org.springframework.web.server.ResponseStatusException;
  * detector's boxes become box prompts, one mask per object).
  */
 @RestController
-@RequestMapping("/api/segmentation")
+@RequestMapping("/api/vision/segmentation")
 public class SegmentationController {
 
 	/** Larger uploads are scaled down first: masks and PNGs at full camera resolution make every click slow. */

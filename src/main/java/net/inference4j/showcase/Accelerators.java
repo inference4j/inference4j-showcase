@@ -48,7 +48,7 @@ public class Accelerators {
 		this.devices = List.copyOf(available);
 	}
 
-	@GetMapping("/api/accelerators")
+	@GetMapping("/api/system/accelerators")
 	public List<Device> devices() {
 		return devices;
 	}

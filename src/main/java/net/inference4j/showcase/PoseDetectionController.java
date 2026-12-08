@@ -31,7 +31,7 @@ import org.springframework.web.multipart.MultipartFile;
  * posture or exercise check is built on.
  */
 @RestController
-@RequestMapping("/api/pose-detection")
+@RequestMapping("/api/vision/pose-detection")
 public class PoseDetectionController {
 
 	/** Keypoints below this score are not drawn, and angles that need them are not reported. */

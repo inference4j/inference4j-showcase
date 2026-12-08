@@ -45,7 +45,7 @@ class TextToSpeechControllerTests {
 
 	@Test
 	void listsVoicesWithTheirAccent() {
-		assertThat(mvc.get().uri("/api/text-to-speech/voices?model=kokoro"))
+		assertThat(mvc.get().uri("/api/audio/text-to-speech/voices?model=kokoro"))
 			.hasStatusOk()
 			.bodyJson()
 			.isLenientlyEqualTo("""
@@ -62,7 +62,7 @@ class TextToSpeechControllerTests {
 	@Test
 	void speaksTextAsWav() {
 		MvcTestResult result = mvc.post()
-			.uri("/api/text-to-speech")
+			.uri("/api/audio/text-to-speech")
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("""
 					{"text": "Hello. World.", "model": "kokoro", "voice": "bf_emma", "speed": 1.2}""")
@@ -75,7 +75,7 @@ class TextToSpeechControllerTests {
 	@Test
 	void streamsChunksWithTheirPhonemes() throws Exception {
 		MvcTestResult result = mvc.post()
-			.uri("/api/text-to-speech/stream")
+			.uri("/api/audio/text-to-speech/stream")
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("""
 					{"text": "Hello. World.", "model": "kokoro"}""")
@@ -90,7 +90,7 @@ class TextToSpeechControllerTests {
 	@Test
 	void rejectsAnUnknownVoice() {
 		assertThat(mvc.post()
-			.uri("/api/text-to-speech")
+			.uri("/api/audio/text-to-speech")
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("""
 					{"text": "Hello.", "model": "kokoro", "voice": "nobody"}"""))
@@ -104,7 +104,7 @@ class TextToSpeechControllerTests {
 				{"text": "Hello.", "model": "espeak"}""", """
 				{"text": "Hello.", "model": "kokoro", "speed": 3}""", """
 				{"text": "%s"}""".formatted("a".repeat(TextToSpeechController.MAX_TEXT_LENGTH + 1)))) {
-			assertThat(mvc.post().uri("/api/text-to-speech").contentType(MediaType.APPLICATION_JSON).content(body))
+			assertThat(mvc.post().uri("/api/audio/text-to-speech").contentType(MediaType.APPLICATION_JSON).content(body))
 				.hasStatus(400);
 		}
 		verifyNoInteractions(cache);

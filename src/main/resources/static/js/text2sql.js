@@ -45,7 +45,7 @@ async function generate() {
   generatedSql = '';
 
   try {
-    const res = await fetch('/api/text2sql', {
+    const res = await fetch('/api/nlp/text2sql', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question, model: modelSelect.value })
@@ -131,7 +131,7 @@ async function executeSql() {
   resultsCard.style.display = 'none';
 
   try {
-    const res = await fetch('/api/text2sql/execute', {
+    const res = await fetch('/api/nlp/text2sql/execute', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ sql: generatedSql })

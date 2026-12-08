@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
-@RequestMapping("/api/pii")
+@RequestMapping("/api/nlp/pii")
 public class PiiController {
 
 	private final ModelCache cache;

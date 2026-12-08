@@ -62,7 +62,7 @@ async function recognize() {
   results.classList.remove('visible');
 
   try {
-    const res = await fetch('/api/ner', {
+    const res = await fetch('/api/nlp/ner', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, model, labels })

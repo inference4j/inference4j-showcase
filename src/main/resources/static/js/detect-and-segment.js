@@ -77,7 +77,7 @@ async function run() {
   try {
     const form = new FormData();
     form.append('image', selectedFile);
-    const res = await fetch('/api/segmentation/detect', { method: 'POST', body: form });
+    const res = await fetch('/api/vision/segmentation/detect', { method: 'POST', body: form });
     if (!res.ok) throw new Error(`Server error (${res.status})`);
     const data = await res.json();
 

@@ -29,7 +29,7 @@ async function check() {
   results.classList.remove('visible');
 
   try {
-    const res = await fetch('/api/prompt-injection', {
+    const res = await fetch('/api/nlp/prompt-injection', {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain' },
       body: text

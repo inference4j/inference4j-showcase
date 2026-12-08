@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 @RestController
-@RequestMapping("/api/text-generation")
+@RequestMapping("/api/genai/text-generation")
 public class TextGenerationController {
 
 	private static final Set<String> KNOWN_MODELS = Set.of("phi3", "deepseek");

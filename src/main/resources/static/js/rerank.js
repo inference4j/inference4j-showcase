@@ -99,7 +99,7 @@ async function rerank() {
   results.classList.remove('visible');
 
   try {
-    const res = await fetch('/api/rerank', {
+    const res = await fetch('/api/nlp/rerank', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ query, documents: docs, models, precision: precisionSelect.value, stride: strideToggle.checked })

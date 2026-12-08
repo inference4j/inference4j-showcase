@@ -126,7 +126,7 @@ async function generate() {
     form.append('prompt', prompt);
     form.append('model', modelSelect.value);
 
-    const res = await fetch('/api/vision-language', {
+    const res = await fetch('/api/genai/vision-language', {
       method: 'POST',
       body: form
     });

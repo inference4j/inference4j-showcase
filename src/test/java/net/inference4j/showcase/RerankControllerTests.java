@@ -45,7 +45,7 @@ class RerankControllerTests {
 	@Test
 	void ranksDocumentsWithBothModels() {
 		assertThat(mvc.post()
-			.uri("/api/rerank")
+			.uri("/api/nlp/rerank")
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("""
 					{"query": "pets", "documents": ["the weather", "a dog", "a cat"], "models": ["bge", "minilm"]}"""))
@@ -72,7 +72,7 @@ class RerankControllerTests {
 	@Test
 	void usesTheChosenPrecisionAndStride() {
 		assertThat(mvc.post()
-			.uri("/api/rerank")
+			.uri("/api/nlp/rerank")
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("""
 					{"query": "pets", "documents": ["a cat", " ", "a dog"], "models": ["bge"],
@@ -114,7 +114,7 @@ class RerankControllerTests {
 				{"query": "%s", "documents": ["a"]}""".formatted("q".repeat(RerankController.MAX_QUERY_LENGTH + 1)), """
 				{"query": "q", "documents": ["a"], "models": ["colbert"]}""", """
 				{"query": "q", "documents": ["a"], "precision": "int4"}""")) {
-			assertThat(mvc.post().uri("/api/rerank").contentType(MediaType.APPLICATION_JSON).content(body))
+			assertThat(mvc.post().uri("/api/nlp/rerank").contentType(MediaType.APPLICATION_JSON).content(body))
 				.hasStatus(400);
 		}
 		verifyNoInteractions(cache);
@@ -123,7 +123,7 @@ class RerankControllerTests {
 	@Test
 	void reportsEachInferenceCallInServerTiming() {
 		var result = mvc.post()
-			.uri("/api/rerank")
+			.uri("/api/nlp/rerank")
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("""
 					{"query": "pets", "documents": ["a dog", "a cat"], "models": ["bge", "minilm"]}""")
