@@ -42,7 +42,7 @@ async function generate() {
   assistantBubble.scrollIntoView({ behavior: 'smooth', block: 'end' });
 
   try {
-    const res = await fetch('/api/text-generation', {
+    const res = await fetch('/api/genai/text-generation', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt, model: modelSelect.value })

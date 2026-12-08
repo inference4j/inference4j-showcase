@@ -90,7 +90,7 @@ async function detect() {
     form.append('image', selectedFile);
     form.append('device', deviceSelect.value);
 
-    const res = await fetch('/api/text-detection', {
+    const res = await fetch('/api/vision/text-detection', {
       method: 'POST',
       body: form
     });

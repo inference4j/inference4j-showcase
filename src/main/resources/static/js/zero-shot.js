@@ -48,7 +48,7 @@ async function classify() {
   results.classList.remove('visible');
 
   try {
-    const res = await fetch('/api/zero-shot', {
+    const res = await fetch('/api/nlp/zero-shot', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, labels, model: modelSelect.value, multiLabel: modeSelect.value === 'multi' })

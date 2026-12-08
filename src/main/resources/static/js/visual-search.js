@@ -102,7 +102,7 @@ async function classify() {
     form.append('image', selectedFile);
     form.append('labels', labelsInput.value);
 
-    const res = await fetch('/api/visual-search', {
+    const res = await fetch('/api/vision/visual-search', {
       method: 'POST',
       body: form
     });

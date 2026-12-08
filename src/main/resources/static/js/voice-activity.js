@@ -102,7 +102,7 @@ async function detect() {
     const form = new FormData();
     form.append('audio', selectedFile);
 
-    const res = await fetch('/api/voice-activity', {
+    const res = await fetch('/api/audio/voice-activity', {
       method: 'POST',
       body: form
     });

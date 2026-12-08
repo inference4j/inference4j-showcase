@@ -35,7 +35,7 @@ async function summarize() {
   if (oldMeta) oldMeta.remove();
 
   try {
-    const res = await fetch('/api/summarization', {
+    const res = await fetch('/api/nlp/summarization', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, model: modelSelect.value })

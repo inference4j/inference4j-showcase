@@ -38,7 +38,7 @@ async function translate() {
   if (oldMeta) oldMeta.remove();
 
   try {
-    const res = await fetch('/api/translation', {
+    const res = await fetch('/api/nlp/translation', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, target: targetSelect.value })

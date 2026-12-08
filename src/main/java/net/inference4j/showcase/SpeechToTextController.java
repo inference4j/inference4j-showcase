@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/api/speech-to-text")
+@RequestMapping("/api/audio/speech-to-text")
 public class SpeechToTextController {
 
 	private final ModelCache cache;

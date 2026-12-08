@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/api/voice-activity")
+@RequestMapping("/api/audio/voice-activity")
 public class VoiceActivityController {
 
 	private final ModelCache cache;

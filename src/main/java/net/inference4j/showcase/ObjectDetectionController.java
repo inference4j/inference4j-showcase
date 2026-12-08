@@ -34,7 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/api/object-detection")
+@RequestMapping("/api/vision/object-detection")
 public class ObjectDetectionController {
 
 	private static final Color[] PALETTE = {

@@ -1,7 +1,7 @@
 // Fills a <select> with the execution providers the server offers (CPU always; CoreML or CUDA when available).
 async function loadAccelerators(select) {
   try {
-    const res = await fetch('/api/accelerators');
+    const res = await fetch('/api/system/accelerators');
     const devices = await res.json();
     select.innerHTML = '';
     for (const device of devices) {

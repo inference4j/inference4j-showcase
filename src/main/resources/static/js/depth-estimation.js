@@ -92,7 +92,7 @@ async function estimate() {
     form.append('image', selectedFile);
     form.append('colormap', colormapSelect.value);
 
-    const res = await fetch('/api/depth-estimation', {
+    const res = await fetch('/api/vision/depth-estimation', {
       method: 'POST',
       body: form
     });

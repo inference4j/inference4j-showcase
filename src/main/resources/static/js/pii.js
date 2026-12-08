@@ -60,7 +60,7 @@ async function detect() {
   results.classList.remove('visible');
 
   try {
-    const res = await fetch('/api/pii', {
+    const res = await fetch('/api/nlp/pii', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, labels })

@@ -85,7 +85,7 @@ async function encode(file) {
   try {
     const form = new FormData();
     form.append('image', file);
-    const res = await fetch('/api/segmentation/encode', { method: 'POST', body: form });
+    const res = await fetch('/api/vision/segmentation/encode', { method: 'POST', body: form });
     if (!res.ok) throw new Error(`Server error (${res.status})`);
     session = await res.json();
 
@@ -224,7 +224,7 @@ async function promptChanged() {
   spinner.classList.add('visible');
   error.classList.remove('visible');
   try {
-    const res = await fetch('/api/segmentation/segment', {
+    const res = await fetch('/api/vision/segmentation/segment', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: session.id, clicks, box }),

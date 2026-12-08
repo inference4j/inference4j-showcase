@@ -18,7 +18,7 @@ const people = document.getElementById('people');
 const MAX_SIZE = 4 * 1024 * 1024;
 let selectedFile = null;
 
-fetch('/api/pose-detection/models')
+fetch('/api/vision/pose-detection/models')
   .then(res => res.json())
   .then(models => {
     modelSelect.innerHTML = models
@@ -110,7 +110,7 @@ async function detect() {
     form.append('model', modelSelect.value);
     form.append('threshold', thresholdInput.value);
 
-    const res = await fetch('/api/pose-detection', { method: 'POST', body: form });
+    const res = await fetch('/api/vision/pose-detection', { method: 'POST', body: form });
     if (!res.ok) throw new Error(`Server error (${res.status})`);
     const data = await res.json();
 

@@ -23,7 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
  * (multilingual), so the page can show their rankings side by side.
  */
 @RestController
-@RequestMapping("/api/rerank")
+@RequestMapping("/api/nlp/rerank")
 public class RerankController {
 
 	static final int MAX_DOCUMENTS = 50;

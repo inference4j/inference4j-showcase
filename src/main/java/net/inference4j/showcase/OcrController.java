@@ -30,7 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/api/ocr")
+@RequestMapping("/api/vision/ocr")
 public class OcrController {
 
 	private static final Color ACCENT = new Color(79, 70, 229);

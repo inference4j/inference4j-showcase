@@ -107,7 +107,7 @@ async function read() {
     form.append('detector', detectorSelect.value);
     form.append('device', deviceSelect.value);
 
-    const res = await fetch('/api/ocr', { method: 'POST', body: form });
+    const res = await fetch('/api/vision/ocr', { method: 'POST', body: form });
     if (!res.ok) throw new Error(`Server error (${res.status})`);
     const data = await res.json();
 

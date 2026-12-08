@@ -21,7 +21,7 @@ loadModels();
 
 async function loadModels() {
   try {
-    models = await (await fetch('/api/object-detection/models')).json();
+    models = await (await fetch('/api/vision/object-detection/models')).json();
     modelSelect.innerHTML = '';
     // One group per license, so the AGPL-3.0 models stand apart from the Apache-2.0 ones
     const groups = new Map();
@@ -142,7 +142,7 @@ async function detect() {
     form.append('model', modelSelect.value);
     form.append('device', deviceSelect.value);
 
-    const res = await fetch('/api/object-detection', {
+    const res = await fetch('/api/vision/object-detection', {
       method: 'POST',
       body: form
     });

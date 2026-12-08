@@ -97,7 +97,7 @@ async function transcribe() {
     form.append('audio', selectedFile);
     form.append('model', modelSelect.value);
 
-    const res = await fetch('/api/speech-to-text', {
+    const res = await fetch('/api/audio/speech-to-text', {
       method: 'POST',
       body: form
     });

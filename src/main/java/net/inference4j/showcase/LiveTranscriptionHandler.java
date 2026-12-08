@@ -26,7 +26,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 /**
  * Live transcription over a WebSocket.
  *
- * <p>The browser connects to {@code /ws/live-transcription?model=small&sampleRate=48000} and sends the
+ * <p>The browser connects to {@code /ws/audio/live-transcription?model=small&sampleRate=48000} and sends the
  * microphone as binary messages of little-endian 32-bit float samples, mono, at {@code sampleRate}. The
  * text message {@code stop} completes the open line. The server answers with JSON text messages:
  * <ul>

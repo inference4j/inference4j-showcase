@@ -39,7 +39,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
  * this controller owns: the synthesizers live in the {@link ModelCache} and do not close a phonemizer passed to them.
  */
 @RestController
-@RequestMapping("/api/text-to-speech")
+@RequestMapping("/api/audio/text-to-speech")
 public class TextToSpeechController {
 
 	static final int MAX_TEXT_LENGTH = 5000;

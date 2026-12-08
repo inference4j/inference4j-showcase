@@ -19,7 +19,7 @@ public class WebSocketConfig implements WebSocketConfigurer {
 
 	@Override
 	public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-		registry.addHandler(liveTranscription, "/ws/live-transcription");
+		registry.addHandler(liveTranscription, "/ws/audio/live-transcription");
 	}
 
 	/** The browser sends about 100 ms of 48 kHz float audio per message (~19 KB), above the 8 KB default. */

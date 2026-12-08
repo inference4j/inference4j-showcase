@@ -1,4 +1,4 @@
-// Text to speech in the page: streams /api/text-to-speech/stream and plays each chunk in an <audio> player as soon
+// Text to speech in the page: streams /api/audio/text-to-speech/stream and plays each chunk in an <audio> player as soon
 // as it arrives, then swaps in the whole audio for replay and download. Used by the Text to Speech page and by the
 // speak control under generated text (Speech.attachControl).
 const Speech = (() => {
@@ -40,7 +40,7 @@ const Speech = (() => {
   // Loads the model on the server the first time, so this can take a while.
   function voices(model) {
     if (!voiceLists[model]) {
-      voiceLists[model] = fetch(`/api/text-to-speech/voices?model=${encodeURIComponent(model)}`)
+      voiceLists[model] = fetch(`/api/audio/text-to-speech/voices?model=${encodeURIComponent(model)}`)
         .then(async res => {
           if (!res.ok) throw new Error(await errorMessage(res));
           return res.json();
@@ -133,7 +133,7 @@ const Speech = (() => {
     player.onended = playNext;
     player.hidden = false;
 
-    const res = await fetch('/api/text-to-speech/stream', {
+    const res = await fetch('/api/audio/text-to-speech/stream', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, model, voice, speed }),

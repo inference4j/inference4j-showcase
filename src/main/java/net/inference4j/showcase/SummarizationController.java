@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 @RestController
-@RequestMapping("/api/summarization")
+@RequestMapping("/api/nlp/summarization")
 public class SummarizationController {
 
 	private static final Set<String> KNOWN_MODELS = Set.of("distilbart-cnn", "bart-large-cnn");
