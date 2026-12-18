@@ -20,6 +20,7 @@ Interactive demos of [inference4j](https://github.com/inference4j/inference4j) â
 | Object Detection | D-FINE, RT-DETRv2, YOLOX, PP-PicoDet, YOLO26, YOLOv8 (COCO, 80 classes) | Vision |
 | Visual Search | CLIP (ViT-B/32) | Vision |
 | Text Detection | CRAFT | Vision |
+| OCR | PP-OCRv6 / TrOCR (handwriting) | Vision |
 | Speech to Text | Wav2Vec2 / Whisper | Audio |
 | Live Transcription (microphone) | Moonshine v2 + Silero VAD | Audio |
 | Voice Activity Detection | Silero VAD | Audio |
