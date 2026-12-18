@@ -22,6 +22,7 @@ import io.github.inference4j.vision.PaddleTextRecognizer;
 import io.github.inference4j.vision.TextDetector;
 import io.github.inference4j.vision.TextLine;
 import io.github.inference4j.vision.TextRecognizer;
+import io.github.inference4j.vision.TrOcrRecognizer;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -55,6 +56,7 @@ public class OcrController {
 	public OcrResponse read(@RequestParam("image") MultipartFile file,
 			@RequestParam(value = "models", defaultValue = "small") String models,
 			@RequestParam(value = "detector", defaultValue = "paddle") String detector,
+			@RequestParam(value = "recognizer", defaultValue = "paddle") String recognizer,
 			@RequestParam(value = "device", defaultValue = "cpu") String device) throws IOException {
 		var image = ImageIO.read(file.getInputStream());
 		if (image == null) {
@@ -62,16 +64,26 @@ public class OcrController {
 		}
 		boolean tiny = "tiny".equals(models);
 		boolean craft = "craft".equals(detector);
+		// TrOCR reads handwriting; the PaddleOCR recognizers read printed text
+		String reader = switch (recognizer) {
+			case "trocr-small", "trocr-base" -> recognizer;
+			default -> "paddle";
+		};
 
 		String resolved = accelerators.resolve(device);
 		var sessionOptions = accelerators.sessionOptions(resolved);
-		String key = "ocr-" + (craft ? "craft" : "paddle") + "-" + (tiny ? "tiny" : "small") + "-" + resolved;
+		String key = "ocr-" + (craft ? "craft" : "paddle") + "-" + (tiny ? "tiny" : "small") + "-" + reader + "-"
+				+ resolved;
 		OcrPipeline ocr = cache.get(key, () -> {
 			TextDetector textDetector = craft ? CraftTextDetector.builder().sessionOptions(sessionOptions).build()
 					: (tiny ? PaddleTextDetector.tiny() : PaddleTextDetector.small()).sessionOptions(sessionOptions).build();
-			TextRecognizer recognizer = (tiny ? PaddleTextRecognizer.tiny() : PaddleTextRecognizer.small())
-					.sessionOptions(sessionOptions).build();
-			return OcrPipeline.builder().detector(textDetector).recognizer(recognizer).build();
+			TextRecognizer textRecognizer = switch (reader) {
+				case "trocr-small" -> TrOcrRecognizer.smallHandwritten().sessionOptions(sessionOptions).build();
+				case "trocr-base" -> TrOcrRecognizer.baseHandwritten().sessionOptions(sessionOptions).build();
+				default -> (tiny ? PaddleTextRecognizer.tiny() : PaddleTextRecognizer.small())
+						.sessionOptions(sessionOptions).build();
+			};
+			return OcrPipeline.builder().detector(textDetector).recognizer(textRecognizer).build();
 		});
 
 		var timed = timer.measure("ocr", key, () -> ocr.read(image));

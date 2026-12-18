@@ -11,7 +11,8 @@
     <header class="site-header">
       <a href="/" class="back-link">&larr; All demos</a>
       <h1>OCR</h1>
-      <p>Find and read every line of text in an image with PaddleOCR PP-OCRv6: detect, crop, recognize.</p>
+      <p>Find and read every line of text in an image with PaddleOCR PP-OCRv6: detect, crop, recognize.
+        For handwriting, let TrOCR do the reading.</p>
     </header>
 
     <section class="demo-section">
@@ -40,12 +41,21 @@
             </select>
           </div>
           <div>
+            <label for="recognizer-select">Recognizer</label>
+            <select id="recognizer-select" class="select">
+              <option value="paddle">PaddleOCR (printed text)</option>
+              <option value="trocr-small">TrOCR small (handwriting, 405 MB)</option>
+              <option value="trocr-base">TrOCR base (handwriting, 2.7 GB)</option>
+            </select>
+          </div>
+          <div>
             <label for="device-select">Run on</label>
             <select id="device-select" class="select"><option value="cpu">CPU</option></select>
           </div>
         </div>
         <p class="text-muted ocr-hint">PP-OCRv6 is built for CPUs: on Apple silicon it runs faster on the CPU than with
-          CoreML. CRAFT, a much heavier network, is the one that gains from the GPU.</p>
+          CoreML. CRAFT, a much heavier network, is the one that gains from the GPU. TrOCR reads English handwriting
+          and writes each line token by token, so it takes a fraction of a second per line.</p>
 
         <div class="actions">
           <button class="btn" id="read-btn" disabled>Read text</button>
