@@ -112,9 +112,10 @@ public class VisionResource {
 	public OcrService.OcrResponse ocr(@RestForm("image") FileUpload file,
 			@RestForm("models") @DefaultValue("small") String models,
 			@RestForm("detector") @DefaultValue("paddle") String detector,
+			@RestForm("recognizer") @DefaultValue("paddle") String recognizer,
 			@RestForm("device") @DefaultValue("cpu") String device) throws IOException {
 		try (InputStream in = Files.newInputStream(requireFile(file).uploadedFile())) {
-			return ocr.read(in, models, detector, device);
+			return ocr.read(in, models, detector, recognizer, device);
 		}
 	}
 

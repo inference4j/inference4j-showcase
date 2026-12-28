@@ -13,6 +13,7 @@ const summary = document.getElementById('summary');
 const copyBtn = document.getElementById('copy-btn');
 const modelsSelect = document.getElementById('models-select');
 const detectorSelect = document.getElementById('detector-select');
+const recognizerSelect = document.getElementById('recognizer-select');
 const deviceSelect = document.getElementById('device-select');
 const timing = document.getElementById('timing');
 
@@ -105,6 +106,7 @@ async function read() {
     form.append('image', selectedFile);
     form.append('models', modelsSelect.value);
     form.append('detector', detectorSelect.value);
+    form.append('recognizer', recognizerSelect.value);
     form.append('device', deviceSelect.value);
 
     const res = await fetch('/api/vision/ocr', { method: 'POST', body: form });

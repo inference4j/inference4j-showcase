@@ -23,6 +23,7 @@ import io.github.inference4j.vision.PaddleTextRecognizer;
 import io.github.inference4j.vision.TextDetector;
 import io.github.inference4j.vision.TextLine;
 import io.github.inference4j.vision.TextRecognizer;
+import io.github.inference4j.vision.TrOcrRecognizer;
 import net.inference4j.showcase.core.Accelerators;
 import net.inference4j.showcase.core.InferenceTimer;
 import net.inference4j.showcase.core.LoadedModelCache;
@@ -48,17 +49,24 @@ public class OcrService {
 		this.accelerators = accelerators;
 	}
 
-	public OcrResponse read(InputStream imageStream, String models, String detector, String device) throws IOException {
+	public OcrResponse read(InputStream imageStream, String models, String detector, String recognizer, String device)
+			throws IOException {
 		BufferedImage image = ImageIO.read(imageStream);
 		if (image == null) {
 			throw new BadRequestException("Unsupported image format");
 		}
 		boolean tiny = "tiny".equals(models);
 		boolean craft = "craft".equals(detector);
+		// TrOCR reads handwriting; the PaddleOCR recognizers read printed text
+		String reader = switch (recognizer == null ? "" : recognizer) {
+			case "trocr-small", "trocr-base" -> recognizer;
+			default -> "paddle";
+		};
 
 		String resolved = accelerators.resolve(device == null || device.isBlank() ? "cpu" : device);
 		var sessionOptions = accelerators.sessionOptions(resolved);
-		String key = "ocr-" + (craft ? "craft" : "paddle") + "-" + (tiny ? "tiny" : "small") + "-" + resolved;
+		String key = "ocr-" + (craft ? "craft" : "paddle") + "-" + (tiny ? "tiny" : "small") + "-" + reader + "-"
+				+ resolved;
 		OcrPipeline ocr = cache.get(key, () -> {
 			TextDetector textDetector = craft
 					? CraftTextDetector.builder().modelSource(cache.modelSource()).sessionOptions(sessionOptions).build()
@@ -66,11 +74,21 @@ public class OcrService {
 						.modelSource(cache.modelSource())
 						.sessionOptions(sessionOptions)
 						.build();
-			TextRecognizer recognizer = (tiny ? PaddleTextRecognizer.tiny() : PaddleTextRecognizer.small())
-				.modelSource(cache.modelSource())
-				.sessionOptions(sessionOptions)
-				.build();
-			return OcrPipeline.builder().detector(textDetector).recognizer(recognizer).build();
+			TextRecognizer textRecognizer = switch (reader) {
+				case "trocr-small" -> TrOcrRecognizer.smallHandwritten()
+					.modelSource(cache.modelSource())
+					.sessionOptions(sessionOptions)
+					.build();
+				case "trocr-base" -> TrOcrRecognizer.baseHandwritten()
+					.modelSource(cache.modelSource())
+					.sessionOptions(sessionOptions)
+					.build();
+				default -> (tiny ? PaddleTextRecognizer.tiny() : PaddleTextRecognizer.small())
+					.modelSource(cache.modelSource())
+					.sessionOptions(sessionOptions)
+					.build();
+			};
+			return OcrPipeline.builder().detector(textDetector).recognizer(textRecognizer).build();
 		});
 
 		var timed = timer.measure("ocr", key, () -> ocr.read(image));

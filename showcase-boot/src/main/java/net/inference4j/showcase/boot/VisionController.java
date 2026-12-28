@@ -90,8 +90,9 @@ public class VisionController {
 	public OcrService.OcrResponse ocr(@RequestParam("image") MultipartFile file,
 			@RequestParam(value = "models", defaultValue = "small") String models,
 			@RequestParam(value = "detector", defaultValue = "paddle") String detector,
+			@RequestParam(value = "recognizer", defaultValue = "paddle") String recognizer,
 			@RequestParam(value = "device", defaultValue = "cpu") String device) throws IOException {
-		return ocr.read(file.getInputStream(), models, detector, device);
+		return ocr.read(file.getInputStream(), models, detector, recognizer, device);
 	}
 
 	@GetMapping("/pose-detection/models")
