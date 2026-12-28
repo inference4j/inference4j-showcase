@@ -1,0 +1,39 @@
+plugins {
+	id 'java'
+	id 'application'
+}
+
+dependencies {
+	implementation platform("io.micronaut.platform:micronaut-platform:${rootProject.ext.micronautVersion}")
+	annotationProcessor platform("io.micronaut.platform:micronaut-platform:${rootProject.ext.micronautVersion}")
+	annotationProcessor 'io.micronaut:micronaut-inject-java'
+
+	implementation project(':showcase-core')
+	implementation project(':showcase-genai')
+	implementation "${rootProject.ext.inference4jGroup}:inference4j-micronaut:${rootProject.ext.inference4jVersion}"
+	implementation 'io.micronaut:micronaut-http-server-netty'
+	implementation 'io.micronaut:micronaut-websocket'
+	implementation 'io.micronaut:micronaut-management'
+	// Jackson Databind serializes unannotated showcase-core DTO records without touching showcase-core
+	implementation 'io.micronaut:micronaut-jackson-databind'
+	implementation 'io.micronaut.reactor:micronaut-reactor'
+
+	runtimeOnly 'org.yaml:snakeyaml'
+	runtimeOnly 'ch.qos.logback:logback-classic'
+	runtimeOnly "com.h2database:h2:${rootProject.ext.h2Version}"
+
+	testAnnotationProcessor platform("io.micronaut.platform:micronaut-platform:${rootProject.ext.micronautVersion}")
+	testAnnotationProcessor 'io.micronaut:micronaut-inject-java'
+	testImplementation 'io.micronaut.test:micronaut-test-junit5'
+	testImplementation testFixtures(project(':showcase-core'))
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.compilerArgs << '-parameters'
+}
+
+application {
+	mainClass = 'net.inference4j.showcase.micronaut.Inference4jShowcaseMicronautApplication'
+	applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED']
+}

@@ -1,0 +1,37 @@
+plugins {
+	id 'java'
+	id 'application'
+}
+
+dependencies {
+	implementation platform("io.micronaut.platform:micronaut-platform:${rootProject.ext.micronautVersion}")
+	annotationProcessor platform("io.micronaut.platform:micronaut-platform:${rootProject.ext.micronautVersion}")
+	annotationProcessor 'io.micronaut:micronaut-inject-java'
+
+	// Listed first so rag-core's META-INF/resources/index.html precedes showcase-core's on classpath lookup
+	implementation project(':inference4j-rag:rag-core')
+	implementation "${rootProject.ext.inference4jGroup}:inference4j-micronaut:${rootProject.ext.inference4jVersion}"
+	implementation 'io.micronaut:micronaut-http-server-netty'
+	implementation 'io.micronaut:micronaut-management'
+	// Jackson Databind serializes unannotated rag-core DTO records without touching rag-core
+	implementation 'io.micronaut:micronaut-jackson-databind'
+	implementation 'io.micronaut.reactor:micronaut-reactor'
+
+	runtimeOnly 'org.yaml:snakeyaml'
+	runtimeOnly 'ch.qos.logback:logback-classic'
+
+	testAnnotationProcessor platform("io.micronaut.platform:micronaut-platform:${rootProject.ext.micronautVersion}")
+	testAnnotationProcessor 'io.micronaut:micronaut-inject-java'
+	testImplementation 'io.micronaut.test:micronaut-test-junit5'
+	testImplementation testFixtures(project(':inference4j-rag:rag-core'))
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.compilerArgs << '-parameters'
+}
+
+application {
+	mainClass = 'net.inference4j.rag.micronaut.Inference4jRagMicronautApplication'
+	applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED']
+}

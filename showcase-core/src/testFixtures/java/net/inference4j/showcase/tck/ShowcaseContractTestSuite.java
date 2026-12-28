@@ -45,7 +45,7 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Shared black-box HTTP + SSE + WebSocket contract suite executed against Spring Boot, Quarkus, and (later) Micronaut
+ * Shared black-box HTTP + SSE + WebSocket contract suite executed against Spring Boot, Quarkus, and Micronaut
  * using stubbed models in {@link LoadedModelCache} (zero model downloads).
  */
 public abstract class ShowcaseContractTestSuite {
@@ -139,7 +139,10 @@ public abstract class ShowcaseContractTestSuite {
 				{"prompt": "hi", "model": "gpt2"}""");
 		assertThat(res.statusCode()).isEqualTo(200);
 		assertThat(res.headers().firstValue("Content-Type").orElse("")).contains("text/event-stream");
-		assertThat(res.body()).contains("event:token", "\"text\":\"Hello\\nworld\"", "event:done", "\"tokenCount\":2");
+		assertThat(res.body()).containsPattern("event:\\s?token")
+			.contains("\"text\":\"Hello\\nworld\"")
+			.containsPattern("event:\\s?done")
+			.contains("\"tokenCount\":2");
 	}
 
 	@Test
@@ -147,7 +150,10 @@ public abstract class ShowcaseContractTestSuite {
 		HttpResponse<String> res = post("/api/audio/text-to-speech/stream", "application/json", """
 				{"text": "Hello. World.", "model": "kokoro"}""");
 		assertThat(res.statusCode()).isEqualTo(200);
-		assertThat(res.body()).contains("event:chunk", "\"phonemes\":\"həlˈO\"", "event:done", "\"chunks\":2");
+		assertThat(res.body()).containsPattern("event:\\s?chunk")
+			.contains("\"phonemes\":\"həlˈO\"")
+			.containsPattern("event:\\s?done")
+			.contains("\"chunks\":2");
 	}
 
 	@Test

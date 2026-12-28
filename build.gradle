@@ -1,6 +1,6 @@
-// Multi-module root: applies NO framework plugins so Spring Boot 4.1.1 and Quarkus 3.40.2.1 stay isolated per module.
+// Multi-module root: applies NO framework plugins so Spring Boot 4.1.1, Quarkus 3.40.2.1, and Micronaut 4.10.28 stay isolated per module.
 //
-// inference4j straight from main (JitPack) by default for Spring Boot: https://jitpack.io/#inference4j/inference4j
+// inference4j straight from main (JitPack) by default for Spring Boot and Micronaut: https://jitpack.io/#inference4j/inference4j
 // To test a local build instead: run `./gradlew publishToMavenLocal -x test -Pversion=0.15.1-SNAPSHOT` in inference4j,
 // then pass -Pinference4jLocal here (optionally -Pinference4jLocalVersion=x.y.z).
 // Quarkus modules resolve io.quarkiverse.inference4j:*:1.0.0-SNAPSHOT from mavenLocal() (built against 0.15.1-SNAPSHOT).
@@ -15,6 +15,7 @@ ext {
 	quarkusInference4jVersion = findProperty('quarkusInference4jVersion') ?: '1.0.0-SNAPSHOT'
 	quarkusLangChain4jVersion = '1.15.1'
 	springBootVersion = '4.1.1'
+	micronautVersion = '4.10.28'
 	langchain4jVersion = '1.23.0'
 	h2Version = '2.4.240'
 	slf4jVersion = '2.0.17'
@@ -63,6 +64,12 @@ tasks.register('quarkusDev') {
 	dependsOn ':showcase-quarkus:quarkusDev'
 }
 
+tasks.register('micronautRun') {
+	group = 'application'
+	description = 'Runs the Micronaut showcase (:showcase-micronaut:run)'
+	dependsOn ':showcase-micronaut:run'
+}
+
 tasks.register('ragBootRun') {
 	group = 'application'
 	description = 'Runs the Spring Boot RAG app (:inference4j-rag:rag-boot:bootRun)'
@@ -73,4 +80,10 @@ tasks.register('ragQuarkusDev') {
 	group = 'application'
 	description = 'Runs the Quarkus RAG app in dev mode (:inference4j-rag:rag-quarkus:quarkusDev)'
 	dependsOn ':inference4j-rag:rag-quarkus:quarkusDev'
+}
+
+tasks.register('ragMicronautRun') {
+	group = 'application'
+	description = 'Runs the Micronaut RAG app (:inference4j-rag:rag-micronaut:run)'
+	dependsOn ':inference4j-rag:rag-micronaut:run'
 }

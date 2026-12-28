@@ -1,0 +1,40 @@
+micronaut:
+  application:
+    name: inference4j-showcase
+  server:
+    port: 8080
+    max-request-size: 4MB
+    idle-timeout: 300s
+    multipart:
+      max-file-size: 4MB
+  router:
+    static-resources:
+      default:
+        enabled: true
+        mapping: /**
+        paths: classpath:META-INF/resources
+
+endpoints:
+  health:
+    enabled: true
+    sensitive: false
+    details-visible: ANONYMOUS
+  models:
+    enabled: true
+    sensitive: false
+
+inference4j:
+  # Lightweight bean (~2.2 MB) exercising Micronaut factory wiring + health checks
+  audio:
+    vad:
+      enabled: true
+  # Model cache dashboard at /inference4j/
+  dashboard:
+    enabled: true
+    read-only: false
+
+showcase:
+  model-cache:
+    idle-timeout: 10m
+  timing:
+    enabled: true

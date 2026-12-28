@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Shared black-box contract suite executed against both {@code rag-boot} and {@code rag-quarkus}. */
+/** Shared black-box contract suite executed against {@code rag-boot}, {@code rag-quarkus}, and {@code rag-micronaut}. */
 public abstract class RagContractTestSuite {
 
 	protected final HttpClient http = HttpClient.newBuilder()
@@ -22,7 +22,9 @@ public abstract class RagContractTestSuite {
 
 	@Test
 	void servesSharedRagStaticAssetsAndShowcaseCss() throws Exception {
-		assertThat(get("/").statusCode()).isEqualTo(200);
+		HttpResponse<String> index = get("/");
+		assertThat(index.statusCode()).isEqualTo(200);
+		assertThat(index.body()).contains("inference4j RAG");
 		assertThat(get("/css/style.css").statusCode()).isEqualTo(200);
 		assertThat(get("/css/rag.css").statusCode()).isEqualTo(200);
 		assertThat(get("/js/rag.js").statusCode()).isEqualTo(200);
