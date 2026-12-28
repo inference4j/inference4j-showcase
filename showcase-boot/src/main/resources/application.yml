@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: inference4j-showcase
+  mvc:
+    async:
+      request-timeout: 300000
+  servlet:
+    multipart:
+      max-file-size: 4MB
+      max-request-size: 4MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,models
+
+inference4j:
+  # Lightweight starter bean (~2.2 MB) exercising Boot starter wiring + health checks
+  audio:
+    vad:
+      enabled: true
+  # Model cache dashboard at /inference4j/
+  dashboard:
+    enabled: true
+    read-only: false
+
+showcase:
+  model-cache:
+    idle-timeout: 10m
+  timing:
+    enabled: true

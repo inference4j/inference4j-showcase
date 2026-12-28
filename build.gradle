@@ -1,61 +1,76 @@
-plugins {
-	id 'java'
-	id 'org.springframework.boot' version '4.1.1'
-	id 'io.spring.dependency-management' version '1.1.7'
-}
-
-// inference4j straight from main, built by JitPack: https://jitpack.io/#inference4j/inference4j
-// To test a local build instead: run `./gradlew publishToMavenLocal -x test` in inference4j,
+// Multi-module root: applies NO framework plugins so Spring Boot 4.1.1 and Quarkus 3.40.2.1 stay isolated per module.
+//
+// inference4j straight from main (JitPack) by default for Spring Boot: https://jitpack.io/#inference4j/inference4j
+// To test a local build instead: run `./gradlew publishToMavenLocal -x test -Pversion=0.15.1-SNAPSHOT` in inference4j,
 // then pass -Pinference4jLocal here (optionally -Pinference4jLocalVersion=x.y.z).
+// Quarkus modules resolve io.quarkiverse.inference4j:*:1.0.0-SNAPSHOT from mavenLocal() (built against 0.15.1-SNAPSHOT).
 def useLocalInference4j = project.hasProperty('inference4jLocal')
-ext.inference4jGroup = useLocalInference4j ? 'io.github.inference4j' : 'com.github.inference4j.inference4j'
-ext.inference4jVersion = useLocalInference4j ? (findProperty('inference4jLocalVersion') ?: '0.15.0') : 'main-SNAPSHOT'
+def localVersion = findProperty('inference4jLocalVersion') ?: '0.15.1-SNAPSHOT'
 
-group = 'net.inference4j'
-version = '0.0.1-SNAPSHOT'
-description = 'Demo project for Spring Boot'
-
-java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(17)
-	}
+ext {
+	inference4jGroup = useLocalInference4j ? 'io.github.inference4j' : 'com.github.inference4j.inference4j'
+	inference4jVersion = useLocalInference4j ? localVersion : 'main-SNAPSHOT'
+	inference4jLocalVersion = localVersion
+	quarkusVersion = '3.40.2.1'
+	quarkusInference4jVersion = findProperty('quarkusInference4jVersion') ?: '1.0.0-SNAPSHOT'
+	quarkusLangChain4jVersion = '1.15.1'
+	springBootVersion = '4.1.1'
+	langchain4jVersion = '1.23.0'
+	h2Version = '2.4.240'
+	slf4jVersion = '2.0.17'
+	junitVersion = '5.12.2'
+	assertjVersion = '3.27.3'
 }
 
-repositories {
-	if (useLocalInference4j) {
+subprojects {
+	group = 'net.inference4j'
+	version = '0.0.1-SNAPSHOT'
+
+	repositories {
 		mavenLocal()
+		mavenCentral()
+		maven { url 'https://jitpack.io' }
 	}
-	mavenCentral()
-	maven { url 'https://jitpack.io' }
-}
 
-// Always resolve the latest commit on inference4j main instead of Gradle's 24-hour snapshot cache
-configurations.configureEach {
-	resolutionStrategy.cacheChangingModulesFor 0, 'seconds'
-}
-
-dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-	implementation 'org.springframework.boot:spring-boot-starter-websocket'
-	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
-	runtimeOnly 'com.h2database:h2'
-	runtimeOnly 'org.springframework.boot:spring-boot-h2console'
-	implementation "${inference4jGroup}:inference4j-spring-boot-starter:${inference4jVersion}"
-	implementation("${inference4jGroup}:inference4j-genai:${inference4jVersion}") {
-		exclude group: 'org.slf4j', module: 'slf4j-nop'
+	// Always resolve the latest commit on inference4j main instead of Gradle's 24-hour snapshot cache
+	configurations.configureEach {
+		resolutionStrategy.cacheChangingModulesFor 0, 'seconds'
 	}
-	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	plugins.withType(JavaPlugin).configureEach {
+		java {
+			toolchain {
+				languageVersion = JavaLanguageVersion.of(17)
+			}
+		}
+		tasks.withType(Test).configureEach {
+			useJUnitPlatform()
+			jvmArgs '--enable-native-access=ALL-UNNAMED'
+		}
+	}
 }
 
-tasks.named('test') {
-	useJUnitPlatform()
+// Convenience aliases preserving root ./gradlew ergonomics
+tasks.register('bootRun') {
+	group = 'application'
+	description = 'Runs the Spring Boot showcase (:showcase-boot:bootRun)'
+	dependsOn ':showcase-boot:bootRun'
 }
 
-springBoot {
-	mainClass = 'net.inference4j.showcase.Inference4jShowcaseApplication'
+tasks.register('quarkusDev') {
+	group = 'application'
+	description = 'Runs the Quarkus showcase in dev mode (:showcase-quarkus:quarkusDev)'
+	dependsOn ':showcase-quarkus:quarkusDev'
 }
 
-tasks.named('bootRun') {
-	jvmArgs '--enable-native-access=ALL-UNNAMED'
+tasks.register('ragBootRun') {
+	group = 'application'
+	description = 'Runs the Spring Boot RAG app (:inference4j-rag:rag-boot:bootRun)'
+	dependsOn ':inference4j-rag:rag-boot:bootRun'
+}
+
+tasks.register('ragQuarkusDev') {
+	group = 'application'
+	description = 'Runs the Quarkus RAG app in dev mode (:inference4j-rag:rag-quarkus:quarkusDev)'
+	dependsOn ':inference4j-rag:rag-quarkus:quarkusDev'
 }

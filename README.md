@@ -1,75 +1,70 @@
 # inference4j showcase
 
-Interactive demos of [inference4j](https://github.com/inference4j/inference4j) — Java AI inference powered by ONNX Runtime.
+Interactive demos of [inference4j](https://github.com/inference4j/inference4j) — Java AI inference powered by ONNX Runtime, structured as a multi-framework Gradle project sharing one pure-Java core and web UI across **Spring Boot** and **Quarkus** (Micronaut adapter planned once `inference4j-micronaut` ships).
 
 ![inference4j showcase](docs/showcase.png)
 
-## Demos
+## Modules
 
-| Demo | Model | Domain |
-|------|-------|--------|
-| Sentiment Analysis | DistilBERT (SST-2) | NLP |
-| Named Entity Recognition | DistilBERT NER | NLP |
-| Grammar Correction | CoEdit Base (Grammarly T5) | NLP |
-| Search Reranking | MiniLM-L6 (MS MARCO) / bge-reranker-v2-m3 | NLP |
-| Translation | MarianMT | NLP |
-| Summarization | DistilBART CNN | NLP |
-| Text to SQL | T5-small | NLP |
-| Text Generation (GPT-2) | GPT-2 / SmolLM2 / Qwen2.5 | NLP |
-| Image Classification | ResNet-50 / EfficientNet | Vision |
-| Object Detection | D-FINE, RT-DETRv2, YOLOX, PP-PicoDet, YOLO26, YOLOv8 (COCO, 80 classes) | Vision |
-| Visual Search | CLIP (ViT-B/32) | Vision |
-| Text Detection | CRAFT | Vision |
-| OCR | PP-OCRv6 / TrOCR (handwriting) | Vision |
-| Speech to Text | Wav2Vec2 / Whisper | Audio |
-| Live Transcription (microphone) | Moonshine v2 + Silero VAD | Audio |
-| Voice Activity Detection | Silero VAD | Audio |
-| Text to Speech | Kitten TTS 2 nano / Kokoro 82M | Audio |
-| Text Generation | Phi-3 Mini / DeepSeek-R1 1.5B | GenAI |
-| Vision-Language (with read-aloud) | Phi-3.5 Vision / Qwen3-VL 2B | GenAI |
-
-## RAG and LangChain4j examples
-
-The RAG examples with LangChain4j (call recordings and scanned documents) are a separate app in
-[`inference4j-rag/`](inference4j-rag/README.md), meant to run locally:
-
-```bash
-./gradlew -p inference4j-rag bootRun
-```
-
-Then open http://localhost:8081.
+| Module | Purpose |
+|--------|---------|
+| `showcase-core` | Pure-Java services, `LoadedModelCache`, `InferenceTimer`, `Accelerators`, `ChinookDatabase`, `GenaiGateway` SPI, shared `META-INF/resources/` web UI, and `ShowcaseContractTestSuite` (`testFixtures`) |
+| `showcase-genai` | `OnnxGenaiGateway` backed by `inference4j-genai` (`onnxruntime-genai`), omitted automatically under Quarkus `-Pnative` |
+| `showcase-boot` | Spring Boot 4.1.1 adapter (`/inference4j/` dashboard, `/actuator/health`, `/actuator/models`) |
+| `showcase-quarkus` | Quarkus 3.40.2.1 LTS adapter (`/q/inference4j/` dashboard, `/q/health/ready`, JVM + `-Pnative` profile) |
+| `inference4j-rag/rag-core` | Pure-Java LangChain4j RAG services, shared `META-INF/resources/` UI, media fixtures, and `RagContractTestSuite` |
+| `inference4j-rag/rag-boot` | Spring Boot 4.1.1 RAG app (port 8081) |
+| `inference4j-rag/rag-quarkus` | Quarkus 3.40.2.1 RAG app (port 8081) |
 
 ## Prerequisites
 
 - Java 17+
 - Gradle 9.3+
+- For Quarkus modules (until `inference4j` 0.16.0 and Quarkiverse onboarding): `inference4j` (`0.15.1-SNAPSHOT`) and `quarkus-inference4j` (`1.0.0-SNAPSHOT`) installed in `~/.m2`
 
 ## Running
 
+### Showcase (http://localhost:8080)
+
 ```bash
+# Spring Boot (uses JitPack main-SNAPSHOT by default, or pass -Pinference4jLocal)
 ./gradlew bootRun
+
+# Quarkus dev mode (resolves local io.github.inference4j:* / quarkus-inference4j)
+./gradlew quarkusDev
 ```
 
-Then open http://localhost:8080.
+### RAG examples (http://localhost:8081)
 
-On first startup, models are downloaded automatically from Hugging Face and cached locally. This may take a few minutes depending on your connection.
-
-### Running from an IDE
-
-inference4j uses ONNX Runtime which requires native access. When running via `./gradlew bootRun`, the JVM flag is set automatically. When running the `main()` method directly from an IDE (IntelliJ, Eclipse, etc.), you need to add this VM option to your run configuration:
-
-```
---enable-native-access=ALL-UNNAMED
+```bash
+./gradlew ragBootRun
+./gradlew ragQuarkusDev
 ```
 
-In IntelliJ: **Run > Edit Configurations > Modify options > Add VM options**, then paste the flag.
+### Quarkus native profile (`-Pnative`)
 
-Alternatively, configure your IDE to delegate run/debug to Gradle (**Settings > Build, Execution, Deployment > Build Tools > Gradle > Build and run using: Gradle**), which picks up the `bootRun` JVM args automatically.
+Omits `:showcase-genai` (returning HTTP `501` for `onnxruntime-genai` routes) and enables `quarkus-awt` for the remaining 24 Vision/NLP/Audio pages. Verified with Docker Mandrel (`started in 0.017s`, `10.75 MiB` idle RSS on `ubi9/ubi-minimal:9.9`, including ONNX Runtime JNI, Chinook H2, health check, static UI, and DTO reflection):
 
-## Stack
+```bash
+./gradlew :showcase-quarkus:quarkusBuild \
+  -Pnative \
+  -Dquarkus.native.enabled=true \
+  -Dquarkus.package.jar.enabled=false \
+  -Dquarkus.native.container-build=true \
+  -Pinference4jLocal -Pinference4jLocalVersion=0.15.1-SNAPSHOT
 
-- Spring Boot 4.1
-- [inference4j](https://github.com/inference4j/inference4j) `main-SNAPSHOT` from [JitPack](https://jitpack.io/#inference4j/inference4j)
-  (Spring Boot starter + core + genai). The build always resolves the latest commit on inference4j's `main`,
-  so new features show up here without waiting for a Maven Central release.
-- Vanilla HTML/CSS/JS (no frontend framework)
+docker build -f showcase-quarkus/src/main/docker/Dockerfile.native \
+  -t inference4j-showcase-quarkus:native showcase-quarkus
+```
+
+### Verification
+
+```bash
+./gradlew check -Pinference4jLocal -Pinference4jLocalVersion=0.15.1-SNAPSHOT
+```
+
+## Notes
+
+- ONNX Runtime requires `--enable-native-access=ALL-UNNAMED` (configured automatically by Gradle tasks).
+- Models download from Hugging Face on first use and are cached locally.
+- SSE `token` events use normalized JSON payloads (`{"text":"..."}`) parsed by the shared `/js/sse.js` reader across all frameworks.
