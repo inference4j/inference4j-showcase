@@ -1,0 +1,21 @@
+plugins {
+	id 'java-library'
+	id 'java-test-fixtures'
+}
+
+dependencies {
+	api "${rootProject.ext.inference4jGroup}:inference4j-core:${rootProject.ext.inference4jVersion}"
+	api "${rootProject.ext.inference4jGroup}:inference4j-runtime:${rootProject.ext.inference4jVersion}"
+	api "org.slf4j:slf4j-api:${rootProject.ext.slf4jVersion}"
+	implementation "com.h2database:h2:${rootProject.ext.h2Version}"
+
+	testImplementation platform("org.junit:junit-bom:${rootProject.ext.junitVersion}")
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testImplementation "org.assertj:assertj-core:${rootProject.ext.assertjVersion}"
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	testFixturesApi platform("org.junit:junit-bom:${rootProject.ext.junitVersion}")
+	testFixturesApi 'org.junit.jupiter:junit-jupiter'
+	testFixturesApi "org.assertj:assertj-core:${rootProject.ext.assertjVersion}"
+	testFixturesApi project(':showcase-core')
+}

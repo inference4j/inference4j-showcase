@@ -1,0 +1,24 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.1.1'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+dependencies {
+	implementation project(':inference4j-rag:rag-core')
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	implementation "${rootProject.ext.inference4jGroup}:inference4j-spring-boot-starter:${rootProject.ext.inference4jVersion}"
+
+	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation testFixtures(project(':inference4j-rag:rag-core'))
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+springBoot {
+	mainClass = 'net.inference4j.rag.boot.Inference4jRagApplication'
+}
+
+tasks.named('bootRun') {
+	jvmArgs '--enable-native-access=ALL-UNNAMED'
+}

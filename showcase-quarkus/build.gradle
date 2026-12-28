@@ -1,0 +1,44 @@
+plugins {
+	id 'java'
+	id 'io.quarkus' version '3.40.2.1'
+}
+
+def nativeBuild = project.hasProperty('native')
+
+// Unify inference4j coordinates on io.github.inference4j:* so quarkus-inference4j never mixes with JitPack jars
+configurations.configureEach {
+	resolutionStrategy.eachDependency { details ->
+		if (details.requested.group == 'com.github.inference4j.inference4j') {
+			details.useTarget("io.github.inference4j:${details.requested.name}:${rootProject.ext.inference4jLocalVersion}")
+			details.because('quarkus-inference4j resolves io.github.inference4j:* from Maven Local until 0.16.0 ships')
+		}
+	}
+}
+
+dependencies {
+	// Pin onnxruntime 1.32.0 ahead of BOM imports
+	implementation enforcedPlatform("io.quarkiverse.inference4j:quarkus-inference4j-bom:${rootProject.ext.quarkusInference4jVersion}")
+	implementation enforcedPlatform("io.quarkus:quarkus-bom:${rootProject.ext.quarkusVersion}")
+
+	implementation project(':showcase-core')
+	implementation 'io.quarkiverse.inference4j:quarkus-inference4j'
+	if (!nativeBuild) {
+		implementation project(':showcase-genai')
+		implementation 'io.quarkiverse.inference4j:quarkus-inference4j-genai'
+	} else {
+		implementation 'io.quarkus:quarkus-awt'
+	}
+
+	implementation 'io.quarkus:quarkus-rest-jackson'
+	implementation 'io.quarkus:quarkus-websockets-next'
+	implementation 'io.quarkus:quarkus-smallrye-health'
+	implementation 'io.quarkus:quarkus-micrometer'
+	implementation 'io.quarkus:quarkus-jdbc-h2'
+
+	testImplementation 'io.quarkus:quarkus-junit5'
+	testImplementation testFixtures(project(':showcase-core'))
+}
+
+tasks.named('quarkusDev') {
+	jvmArgs = ['--enable-native-access=ALL-UNNAMED']
+}

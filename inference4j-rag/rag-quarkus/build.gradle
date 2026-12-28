@@ -1,0 +1,35 @@
+plugins {
+	id 'java'
+	id 'io.quarkus' version '3.40.2.1'
+}
+
+// Unify inference4j coordinates on io.github.inference4j:* so quarkus-inference4j never mixes with JitPack jars
+configurations.configureEach {
+	resolutionStrategy.eachDependency { details ->
+		if (details.requested.group == 'com.github.inference4j.inference4j') {
+			details.useTarget("io.github.inference4j:${details.requested.name}:${rootProject.ext.inference4jLocalVersion}")
+			details.because('quarkus-inference4j resolves io.github.inference4j:* from Maven Local until 0.16.0 ships')
+		}
+	}
+}
+
+dependencies {
+	// Import quarkus-inference4j-bom BEFORE quarkus-langchain4j-bom so ONNX Runtime stays at 1.32.0
+	implementation enforcedPlatform("io.quarkiverse.inference4j:quarkus-inference4j-bom:${rootProject.ext.quarkusInference4jVersion}")
+	implementation enforcedPlatform("io.quarkus:quarkus-bom:${rootProject.ext.quarkusVersion}")
+	implementation enforcedPlatform("io.quarkiverse.langchain4j:quarkus-langchain4j-bom:${rootProject.ext.quarkusLangChain4jVersion}")
+
+	implementation project(':inference4j-rag:rag-core')
+	implementation 'io.quarkiverse.inference4j:quarkus-inference4j'
+	implementation 'io.quarkiverse.inference4j:quarkus-inference4j-genai'
+	implementation 'io.quarkiverse.inference4j:quarkus-inference4j-langchain4j'
+	implementation 'io.quarkus:quarkus-rest-jackson'
+	implementation 'io.quarkus:quarkus-smallrye-health'
+
+	testImplementation 'io.quarkus:quarkus-junit5'
+	testImplementation testFixtures(project(':inference4j-rag:rag-core'))
+}
+
+tasks.named('quarkusDev') {
+	jvmArgs = ['--enable-native-access=ALL-UNNAMED']
+}

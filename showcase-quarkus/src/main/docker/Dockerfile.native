@@ -1,0 +1,7 @@
+FROM registry.access.redhat.com/ubi9/ubi-minimal:9.9
+RUN microdnf install -y freetype fontconfig expat libstdc++ dejavu-sans-fonts && microdnf clean all
+WORKDIR /work/
+COPY build/*.so /work/
+COPY build/*-runner /work/application
+EXPOSE 8080
+ENTRYPOINT ["./application", "-Djava.library.path=/work", "-Dquarkus.http.host=0.0.0.0"]

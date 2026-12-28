@@ -1,0 +1,24 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: inference4j-rag
+  mvc:
+    async:
+      request-timeout: 900000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,models
+
+inference4j:
+  dashboard:
+    enabled: true
+    read-only: false
+
+rag:
+  model-cache:
+    idle-timeout: 10m

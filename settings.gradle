@@ -1,1 +1,16 @@
+pluginManagement {
+	repositories {
+		gradlePluginPortal()
+		mavenCentral()
+	}
+}
+
 rootProject.name = 'inference4j-showcase'
+
+include 'showcase-core'
+include 'showcase-genai'
+include 'showcase-boot'
+include 'showcase-quarkus'
+include 'inference4j-rag:rag-core'
+include 'inference4j-rag:rag-boot'
+include 'inference4j-rag:rag-quarkus'
