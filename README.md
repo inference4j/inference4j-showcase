@@ -1,6 +1,6 @@
 # inference4j showcase
 
-Interactive demos of [inference4j](https://github.com/inference4j/inference4j) â€” Java AI inference powered by ONNX Runtime, structured as a multi-framework Gradle project sharing one pure-Java core and web UI across **Spring Boot** and **Quarkus** (Micronaut adapter planned once `inference4j-micronaut` ships).
+Interactive demos of [inference4j](https://github.com/inference4j/inference4j) â€” Java AI inference powered by ONNX Runtime, structured as a multi-framework Gradle project sharing one pure-Java core and web UI across **Spring Boot**, **Quarkus**, and **Micronaut**.
 
 ![inference4j showcase](docs/showcase.png)
 
@@ -12,9 +12,11 @@ Interactive demos of [inference4j](https://github.com/inference4j/inference4j) â
 | `showcase-genai` | `OnnxGenaiGateway` backed by `inference4j-genai` (`onnxruntime-genai`), omitted automatically under Quarkus `-Pnative` |
 | `showcase-boot` | Spring Boot 4.1.1 adapter (`/inference4j/` dashboard, `/actuator/health`, `/actuator/models`) |
 | `showcase-quarkus` | Quarkus 3.40.2.1 LTS adapter (`/q/inference4j/` dashboard, `/q/health/ready`, JVM + `-Pnative` profile) |
+| `showcase-micronaut` | Micronaut 4.10.28 adapter (`/inference4j/` dashboard, `/health`, `/models`) |
 | `inference4j-rag/rag-core` | Pure-Java LangChain4j RAG services, shared `META-INF/resources/` UI, media fixtures, and `RagContractTestSuite` |
 | `inference4j-rag/rag-boot` | Spring Boot 4.1.1 RAG app (port 8081) |
 | `inference4j-rag/rag-quarkus` | Quarkus 3.40.2.1 RAG app (port 8081) |
+| `inference4j-rag/rag-micronaut` | Micronaut 4.10.28 RAG app (port 8081) |
 
 ## Prerequisites
 
@@ -32,6 +34,9 @@ Interactive demos of [inference4j](https://github.com/inference4j/inference4j) â
 
 # Quarkus dev mode (resolves local io.github.inference4j:* / quarkus-inference4j)
 ./gradlew quarkusDev
+
+# Micronaut (uses JitPack main-SNAPSHOT by default, or pass -Pinference4jLocal)
+./gradlew micronautRun
 ```
 
 ### RAG examples (http://localhost:8081)
@@ -39,6 +44,7 @@ Interactive demos of [inference4j](https://github.com/inference4j/inference4j) â
 ```bash
 ./gradlew ragBootRun
 ./gradlew ragQuarkusDev
+./gradlew ragMicronautRun
 ```
 
 ### Quarkus native profile (`-Pnative`)
