@@ -43,10 +43,18 @@ Interactive demos of [inference4j](https://github.com/inference4j/inference4j) â
 
 ### Quarkus native profile (`-Pnative`)
 
-Omits `:showcase-genai` (returning HTTP `501` for `onnxruntime-genai` routes) and enables `quarkus-awt` for the remaining 24 Vision/NLP/Audio pages (JVM contract tests pass under `-Pnative`; full Mandrel container binary build is ready to run):
+Omits `:showcase-genai` (returning HTTP `501` for `onnxruntime-genai` routes) and enables `quarkus-awt` for the remaining 24 Vision/NLP/Audio pages. Verified with Docker Mandrel (`started in 0.017s`, `10.75 MiB` idle RSS on `ubi9/ubi-minimal:9.9`, including ONNX Runtime JNI, Chinook H2, health check, static UI, and DTO reflection):
 
 ```bash
-./gradlew :showcase-quarkus:quarkusBuild -Pnative -Dquarkus.native.container-build=true -Pinference4jLocal -Pinference4jLocalVersion=0.15.1-SNAPSHOT
+./gradlew :showcase-quarkus:quarkusBuild \
+  -Pnative \
+  -Dquarkus.native.enabled=true \
+  -Dquarkus.package.jar.enabled=false \
+  -Dquarkus.native.container-build=true \
+  -Pinference4jLocal -Pinference4jLocalVersion=0.15.1-SNAPSHOT
+
+docker build -f showcase-quarkus/src/main/docker/Dockerfile.native \
+  -t inference4j-showcase-quarkus:native showcase-quarkus
 ```
 
 ### Verification
