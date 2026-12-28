@@ -2,11 +2,12 @@
 
 Retrieval-augmented generation (RAG) examples built with [LangChain4j](https://docs.langchain4j.dev/), where every model is an [inference4j](https://github.com/inference4j/inference4j) model running in the same JVM: no external model server and no API key.
 
-Now integrated into the root multi-module Gradle build as three modules:
+Now integrated into the root multi-module Gradle build as four modules:
 
 - `rag-core` — pure-Java `RagAssistant`, `RagExample`, shared `META-INF/resources/` UI (reusing `showcase-core`'s `style.css`), synthetic media fixtures under `rag/{calls,scans}/`, and `RagContractTestSuite` (`testFixtures`)
 - `rag-boot` — Spring Boot 4.1.1 adapter (http://localhost:8081, dashboard at `/inference4j/`)
 - `rag-quarkus` — Quarkus 3.40.2.1 adapter (http://localhost:8081, dashboard at `/q/inference4j/`)
+- `rag-micronaut` — Micronaut 4.10.28 adapter (http://localhost:8081, dashboard at `/inference4j/`)
 
 ## Examples
 
@@ -31,14 +32,17 @@ From the repository root:
 # Spring Boot
 ./gradlew ragBootRun
 
-# Quarkus dev mode (requires local inference4j 0.15.1-SNAPSHOT & quarkus-inference4j 1.0.0-SNAPSHOT in ~/.m2)
+# Quarkus dev mode
 ./gradlew ragQuarkusDev
+
+# Micronaut
+./gradlew ragMicronautRun
 ```
 
-To run the contract tests across both runtimes:
+To run the contract tests across all three runtimes:
 
 ```bash
-./gradlew :inference4j-rag:rag-core:check :inference4j-rag:rag-boot:check :inference4j-rag:rag-quarkus:test -Pinference4jLocal -Pinference4jLocalVersion=0.15.1-SNAPSHOT
+./gradlew :inference4j-rag:rag-core:check :inference4j-rag:rag-boot:check :inference4j-rag:rag-quarkus:check :inference4j-rag:rag-micronaut:check
 ```
 
 ## Example files
