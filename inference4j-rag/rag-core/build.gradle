@@ -1,0 +1,31 @@
+plugins {
+	id 'java-library'
+	id 'java-test-fixtures'
+}
+
+dependencies {
+	api project(':showcase-core')
+	api project(':showcase-genai')
+	api "${rootProject.ext.inference4jGroup}:inference4j-langchain4j:${rootProject.ext.inference4jVersion}"
+	api "dev.langchain4j:langchain4j:${rootProject.ext.langchain4jVersion}"
+
+	testImplementation platform("org.junit:junit-bom:${rootProject.ext.junitVersion}")
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testImplementation "org.assertj:assertj-core:${rootProject.ext.assertjVersion}"
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	testFixturesApi platform("org.junit:junit-bom:${rootProject.ext.junitVersion}")
+	testFixturesApi 'org.junit.jupiter:junit-jupiter'
+	testFixturesApi "org.assertj:assertj-core:${rootProject.ext.assertjVersion}"
+	testFixturesApi project(':inference4j-rag:rag-core')
+}
+
+// Reuse the showcase's single style.css without duplicating it in git
+def showcaseStyle = project(':showcase-core').file('src/main/resources/META-INF/resources/css/style.css')
+
+tasks.named('processResources') {
+	inputs.file(showcaseStyle)
+	from(showcaseStyle) {
+		into 'META-INF/resources/css'
+	}
+}

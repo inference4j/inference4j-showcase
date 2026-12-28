@@ -1,0 +1,10 @@
+plugins {
+	id 'java-library'
+}
+
+dependencies {
+	api project(':showcase-core')
+	api("${rootProject.ext.inference4jGroup}:inference4j-genai:${rootProject.ext.inference4jVersion}") {
+		exclude group: 'org.slf4j', module: 'slf4j-nop'
+	}
+}
