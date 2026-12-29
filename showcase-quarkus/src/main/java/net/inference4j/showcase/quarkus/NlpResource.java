@@ -14,6 +14,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.sse.OutboundSseEvent;
 import jakarta.ws.rs.sse.Sse;
+import net.inference4j.showcase.core.nlp.DecisionService;
 import net.inference4j.showcase.core.nlp.Gpt2Service;
 import net.inference4j.showcase.core.nlp.GrammarService;
 import net.inference4j.showcase.core.nlp.NerService;
@@ -36,6 +37,7 @@ public class NlpResource {
 	@Inject NerService ner;
 	@Inject PiiService pii;
 	@Inject ZeroShotService zeroShot;
+	@Inject DecisionService decision;
 	@Inject RerankService rerank;
 	@Inject Gpt2Service gpt2;
 	@Inject SummarizationService summarization;
@@ -89,6 +91,14 @@ public class NlpResource {
 	@Produces(MediaType.APPLICATION_JSON)
 	public ZeroShotService.ZeroShotResponse zeroShot(ZeroShotService.ZeroShotRequest request) {
 		return zeroShot.classify(request);
+	}
+
+	@POST
+	@Path("/decision")
+	@Consumes(MediaType.APPLICATION_JSON)
+	@Produces(MediaType.APPLICATION_JSON)
+	public DecisionService.DecisionResponse decision(DecisionService.DecisionPayload request) {
+		return decision.decide(request);
 	}
 
 	@POST

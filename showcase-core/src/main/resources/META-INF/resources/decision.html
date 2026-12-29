@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Decision Model — inference4j showcase</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container container--wide">
+    <header class="site-header">
+      <a href="/" class="back-link">&larr; All demos</a>
+      <h1>Decision Model</h1>
+      <p>Evaluate one text against multiple typed questions — <strong>Choice</strong>, <strong>Yes / No</strong>,
+        and <strong>Scale</strong> — locally with calibrated probabilities via GLiClass v4 Edge (617 MiB, Apache-2.0).</p>
+    </header>
+
+    <section class="demo-section">
+      <div class="card">
+        <label>Scenario presets</label>
+        <div class="examples" id="preset-buttons" style="margin-bottom: 1rem;">
+          <button type="button" class="example-btn" data-preset="ticket">Support Ticket Triage</button>
+          <button type="button" class="example-btn" data-preset="refund">Policy / Refund Judge</button>
+          <button type="button" class="example-btn" data-preset="guardrail">LLM Guardrail Judge</button>
+          <button type="button" class="example-btn" data-preset="review">Product Review Analyzer</button>
+        </div>
+
+        <label for="input-text">Text</label>
+        <textarea id="input-text" rows="4" placeholder="Paste text to evaluate..."></textarea>
+
+        <label for="instructions-input" style="margin-top: 1rem;">Policy / Instructions <span class="text-muted">(optional — prepended to every question)</span></label>
+        <textarea id="instructions-input" class="decision-instructions" rows="2" placeholder="Optional global rubric or policy rules..."></textarea>
+
+        <div class="decision-questions-header">
+          <label style="margin: 0;">Questions</label>
+          <button type="button" class="btn btn--small" id="add-question-btn">+ Add question</button>
+        </div>
+        <div id="questions-list" class="decision-questions-list"></div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="evaluate-btn">Evaluate decisions</button>
+          <div class="spinner" id="spinner"></div>
+          <span class="error-msg" id="error"></span>
+        </div>
+      </div>
+
+      <div class="card" id="results">
+        <label>Results <span class="text-muted" id="summary"></span></label>
+        <div id="results-body" class="decision-results-grid"></div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <a href="https://github.com/inference4j/inference4j">inference4j</a> &mdash; AI inference for Java
+    </footer>
+  </div>
+
+  <script src="/js/decision.js"></script>
+</body>
+</html>
