@@ -22,20 +22,19 @@ Interactive demos of [inference4j](https://github.com/inference4j/inference4j) â
 
 - Java 17+
 - Gradle 9.3+
-- For Quarkus modules (until `inference4j` 0.16.0 and Quarkiverse onboarding): `inference4j` (`0.15.1-SNAPSHOT`) and `quarkus-inference4j` (`1.0.0-SNAPSHOT`) installed in `~/.m2`
 
 ## Running
 
 ### Showcase (http://localhost:8080)
 
 ```bash
-# Spring Boot (uses JitPack main-SNAPSHOT by default, or pass -Pinference4jLocal)
+# Spring Boot
 ./gradlew bootRun
 
-# Quarkus dev mode (resolves local io.github.inference4j:* / quarkus-inference4j)
+# Quarkus dev mode
 ./gradlew quarkusDev
 
-# Micronaut (uses JitPack main-SNAPSHOT by default, or pass -Pinference4jLocal)
+# Micronaut
 ./gradlew micronautRun
 ```
 
@@ -56,8 +55,7 @@ Omits `:showcase-genai` (returning HTTP `501` for `onnxruntime-genai` routes) an
   -Pnative \
   -Dquarkus.native.enabled=true \
   -Dquarkus.package.jar.enabled=false \
-  -Dquarkus.native.container-build=true \
-  -Pinference4jLocal -Pinference4jLocalVersion=0.15.1-SNAPSHOT
+  -Dquarkus.native.container-build=true
 
 docker build -f showcase-quarkus/src/main/docker/Dockerfile.native \
   -t inference4j-showcase-quarkus:native showcase-quarkus
@@ -66,7 +64,19 @@ docker build -f showcase-quarkus/src/main/docker/Dockerfile.native \
 ### Verification
 
 ```bash
-./gradlew check -Pinference4jLocal -Pinference4jLocalVersion=0.15.1-SNAPSHOT
+./gradlew check
+```
+
+### Testing local snapshots
+
+Dependencies resolve released Maven Central artifacts (`io.github.inference4j:*:0.16.0` and `io.quarkiverse.inference4j:*:1.0.0`) by default (`mavenLocal()` only resolves `-SNAPSHOT` versions). To test unreleased snapshots published to `~/.m2`:
+
+```bash
+# Non-Quarkus modules (core, Spring Boot, Micronaut)
+./gradlew :showcase-boot:check :showcase-micronaut:check -Pinference4jVersion=0.17.0-SNAPSHOT
+
+# Quarkus modules require a matching local quarkus-inference4j-bom snapshot (enforcedPlatform pins inference4j)
+./gradlew check -Pinference4jVersion=0.17.0-SNAPSHOT -PquarkusInference4jVersion=999-SNAPSHOT
 ```
 
 ## Notes

@@ -5,16 +5,6 @@ plugins {
 
 def nativeBuild = project.hasProperty('native')
 
-// Unify inference4j coordinates on io.github.inference4j:* so quarkus-inference4j never mixes with JitPack jars
-configurations.configureEach {
-	resolutionStrategy.eachDependency { details ->
-		if (details.requested.group == 'com.github.inference4j.inference4j') {
-			details.useTarget("io.github.inference4j:${details.requested.name}:${rootProject.ext.inference4jLocalVersion}")
-			details.because('quarkus-inference4j resolves io.github.inference4j:* from Maven Local until 0.16.0 ships')
-		}
-	}
-}
-
 dependencies {
 	// Pin onnxruntime 1.32.0 ahead of BOM imports
 	implementation enforcedPlatform("io.quarkiverse.inference4j:quarkus-inference4j-bom:${rootProject.ext.quarkusInference4jVersion}")
