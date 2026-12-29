@@ -19,6 +19,7 @@ import net.inference4j.showcase.core.audio.LiveTranscriptionService;
 import net.inference4j.showcase.core.audio.SpeechToTextService;
 import net.inference4j.showcase.core.audio.TextToSpeechService;
 import net.inference4j.showcase.core.audio.VoiceActivityService;
+import net.inference4j.showcase.core.nlp.DecisionService;
 import net.inference4j.showcase.core.nlp.Gpt2Service;
 import net.inference4j.showcase.core.nlp.GrammarService;
 import net.inference4j.showcase.core.nlp.NerService;
@@ -124,6 +125,12 @@ public class ShowcaseQuarkusProducers {
 	@ApplicationScoped
 	ZeroShotService zeroShotService(LoadedModelCache cache, InferenceTimer timer) {
 		return new ZeroShotService(cache, timer);
+	}
+
+	@Produces
+	@ApplicationScoped
+	DecisionService decisionService(LoadedModelCache cache, InferenceTimer timer) {
+		return new DecisionService(cache, timer);
 	}
 
 	@Produces

@@ -14,6 +14,7 @@ import io.micronaut.http.sse.Event;
 import io.micronaut.scheduling.TaskExecutors;
 import io.micronaut.scheduling.annotation.ExecuteOn;
 import jakarta.inject.Named;
+import net.inference4j.showcase.core.nlp.DecisionService;
 import net.inference4j.showcase.core.nlp.Gpt2Service;
 import net.inference4j.showcase.core.nlp.GrammarService;
 import net.inference4j.showcase.core.nlp.NerService;
@@ -38,6 +39,7 @@ public class NlpController {
 	private final NerService ner;
 	private final PiiService pii;
 	private final ZeroShotService zeroShot;
+	private final DecisionService decision;
 	private final RerankService rerank;
 	private final Gpt2Service gpt2;
 	private final SummarizationService summarization;
@@ -46,15 +48,16 @@ public class NlpController {
 	private final ExecutorService executor;
 
 	public NlpController(SentimentService sentiment, GrammarService grammar, PromptInjectionService promptInjection,
-			NerService ner, PiiService pii, ZeroShotService zeroShot, RerankService rerank, Gpt2Service gpt2,
-			SummarizationService summarization, TranslationService translation, Text2SqlService text2Sql,
-			@Named("showcase-sse") ExecutorService executor) {
+			NerService ner, PiiService pii, ZeroShotService zeroShot, DecisionService decision, RerankService rerank,
+			Gpt2Service gpt2, SummarizationService summarization, TranslationService translation,
+			Text2SqlService text2Sql, @Named("showcase-sse") ExecutorService executor) {
 		this.sentiment = sentiment;
 		this.grammar = grammar;
 		this.promptInjection = promptInjection;
 		this.ner = ner;
 		this.pii = pii;
 		this.zeroShot = zeroShot;
+		this.decision = decision;
 		this.rerank = rerank;
 		this.gpt2 = gpt2;
 		this.summarization = summarization;
@@ -91,6 +94,11 @@ public class NlpController {
 	@Post("/zero-shot")
 	public ZeroShotService.ZeroShotResponse zeroShot(@Body ZeroShotService.ZeroShotRequest request) {
 		return zeroShot.classify(request);
+	}
+
+	@Post("/decision")
+	public DecisionService.DecisionResponse decision(@Body DecisionService.DecisionPayload request) {
+		return decision.decide(request);
 	}
 
 	@Post("/rerank")

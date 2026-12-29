@@ -11,6 +11,7 @@ import net.inference4j.showcase.core.ShowcaseErrors;
 import net.inference4j.showcase.core.audio.SpeechToTextService;
 import net.inference4j.showcase.core.audio.TextToSpeechService;
 import net.inference4j.showcase.core.audio.VoiceActivityService;
+import net.inference4j.showcase.core.nlp.DecisionService;
 import net.inference4j.showcase.core.nlp.Gpt2Service;
 import net.inference4j.showcase.core.nlp.GrammarService;
 import net.inference4j.showcase.core.nlp.NerService;
@@ -45,6 +46,12 @@ import net.inference4j.showcase.core.vision.SegmentationService;
 		PiiService.PiiResponse.class,
 		ZeroShotService.ZeroShotRequest.class,
 		ZeroShotService.ZeroShotResponse.class,
+		DecisionService.OptionSpec.class,
+		DecisionService.QuestionSpec.class,
+		DecisionService.DecisionPayload.class,
+		DecisionService.ScoreEntry.class,
+		DecisionService.AnswerView.class,
+		DecisionService.DecisionResponse.class,
 		RerankService.RerankRequest.class,
 		RerankService.RankedDocument.class,
 		RerankService.ModelRanking.class,
