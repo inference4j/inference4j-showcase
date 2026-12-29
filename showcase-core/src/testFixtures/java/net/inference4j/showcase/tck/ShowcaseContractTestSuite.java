@@ -11,6 +11,7 @@ import java.net.http.WebSocket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -27,11 +28,18 @@ import io.github.inference4j.audio.SpeechOptions;
 import io.github.inference4j.audio.SpeechSynthesizer;
 import io.github.inference4j.audio.Voice;
 import io.github.inference4j.generation.GenerationResult;
+import io.github.inference4j.nlp.ChoiceAnswer;
+import io.github.inference4j.nlp.DecisionAnswer;
+import io.github.inference4j.nlp.DecisionModel;
+import io.github.inference4j.nlp.DecisionRequest;
+import io.github.inference4j.nlp.Decisions;
 import io.github.inference4j.nlp.QueryDocumentPair;
+import io.github.inference4j.nlp.ScaleAnswer;
 import io.github.inference4j.nlp.SearchReranker;
 import io.github.inference4j.nlp.TextClassification;
 import io.github.inference4j.nlp.TextClassifier;
 import io.github.inference4j.nlp.TextGenerator;
+import io.github.inference4j.nlp.YesNoAnswer;
 import io.github.inference4j.preprocessing.audio.AudioData;
 import io.github.inference4j.vision.Colormap;
 import io.github.inference4j.vision.DepthEstimator;
@@ -39,6 +47,7 @@ import io.github.inference4j.vision.DepthMap;
 import io.github.inference4j.vision.TextDetector;
 import io.github.inference4j.vision.TextRegion;
 import net.inference4j.showcase.core.LoadedModelCache;
+import net.inference4j.showcase.core.nlp.DecisionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -69,6 +78,7 @@ public abstract class ShowcaseContractTestSuite {
 		cache.put("gpt2", new FakeTextGenerator());
 		cache.put("depth-anything", new FakeDepthEstimator());
 		cache.put("craft-cpu", new FakeTextDetector());
+		cache.put(DecisionService.CACHE_KEY, new FakeDecisionModel());
 	}
 
 	@Test
@@ -84,6 +94,14 @@ public abstract class ShowcaseContractTestSuite {
 		HttpResponse<String> sse = get("/js/sse.js");
 		assertThat(sse.statusCode()).isEqualTo(200);
 		assertThat(sse.body()).contains("readSseEvents");
+
+		HttpResponse<String> decisionPage = get("/decision.html");
+		assertThat(decisionPage.statusCode()).isEqualTo(200);
+		assertThat(decisionPage.body()).contains("Decision Model");
+
+		HttpResponse<String> decisionJs = get("/js/decision.js");
+		assertThat(decisionJs.statusCode()).isEqualTo(200);
+		assertThat(decisionJs.body()).contains("/api/nlp/decision");
 	}
 
 	@Test
@@ -109,6 +127,54 @@ public abstract class ShowcaseContractTestSuite {
 		assertThat(res.body()).contains("\"model\":\"minilm\"").contains("\"model\":\"bge\"");
 		assertThat(res.headers().firstValue("Server-Timing").orElse(""))
 			.matches("rerank;dur=\\d+\\.\\d;desc=\"rerank-minilm\", rerank;dur=\\d+\\.\\d;desc=\"rerank-bge-int8\"");
+	}
+
+	@Test
+	void evaluatesTypedDecisionsAndReportsServerTiming() throws Exception {
+		HttpResponse<String> res = post("/api/nlp/decision", "application/json", """
+				{
+				  "text": "Checkout API is returning 502 errors.",
+				  "instructions": "Route production outages to engineering.",
+				  "questions": [
+				    {
+				      "id": "team",
+				      "type": "choice",
+				      "text": "Which team?",
+				      "options": [
+				        {"key": "billing", "description": "Invoices"},
+				        {"key": "engineering", "description": "Outages"}
+				      ]
+				    },
+				    {
+				      "id": "escalate",
+				      "type": "yes_no",
+				      "text": "Escalate now?",
+				      "yesWhen": "Outage",
+				      "noWhen": "Question"
+				    },
+				    {
+				      "id": "severity",
+				      "type": "scale",
+				      "text": "Severity?",
+				      "options": [
+				        {"key": "low", "description": null},
+				        {"key": "high", "description": null}
+				      ]
+				    }
+				  ]
+				}""");
+		assertThat(res.statusCode()).isEqualTo(200);
+		assertThat(res.body()).contains("\"model\":\"GLiClass v4 Edge\"")
+			.contains("\"winner\":\"engineering\"")
+			.contains("\"yesNoValue\":true")
+			.contains("\"scaleIndex\":1");
+		assertThat(res.headers().firstValue("Server-Timing").orElse(""))
+			.matches("decision;dur=\\d+\\.\\d;desc=\"decision-gliclass-v4-edge\"");
+
+		HttpResponse<String> bad = post("/api/nlp/decision", "application/json", """
+				{"text": "hi", "questions": []}""");
+		assertThat(bad.statusCode()).isEqualTo(400);
+		assertThat(bad.body()).contains("\"detail\"").contains("\"message\"");
 	}
 
 	@Test
@@ -383,6 +449,25 @@ public abstract class ShowcaseContractTestSuite {
 		@Override
 		public List<TextRegion> detect(Path imagePath) {
 			return List.of();
+		}
+
+		@Override
+		public void close() {
+		}
+
+	}
+
+	private static final class FakeDecisionModel implements DecisionModel {
+
+		@Override
+		public Decisions decide(DecisionRequest request) {
+			Map<String, DecisionAnswer> answers = new LinkedHashMap<>();
+			answers.put("team", new ChoiceAnswer("engineering", 0.85f, Map.of(
+					"billing", 0.15f,
+					"engineering", 0.85f)));
+			answers.put("escalate", new YesNoAnswer(true, 0.91f, 0.91f));
+			answers.put("severity", new ScaleAnswer(1, "high", 0.92f, 0.92f, List.of(0.08f, 0.92f)));
+			return new Decisions(answers);
 		}
 
 		@Override

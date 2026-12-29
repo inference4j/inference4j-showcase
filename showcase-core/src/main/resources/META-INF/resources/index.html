@@ -14,10 +14,10 @@
     </header>
 
     <nav class="filters" aria-label="Filter demos by domain">
-        <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All <span class="count">26</span></button>
+        <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All <span class="count">27</span></button>
         <button type="button" class="filter-chip" data-filter="vision" aria-pressed="false">Vision <span class="count">9</span></button>
         <button type="button" class="filter-chip" data-filter="audio" aria-pressed="false">Audio <span class="count">4</span></button>
-        <button type="button" class="filter-chip" data-filter="nlp" aria-pressed="false">NLP <span class="count">11</span></button>
+        <button type="button" class="filter-chip" data-filter="nlp" aria-pressed="false">NLP <span class="count">12</span></button>
         <button type="button" class="filter-chip" data-filter="genai" aria-pressed="false">GenAI <span class="count">2</span></button>
     </nav>
 
@@ -122,48 +122,54 @@
         <p>Classify text into labels you choose, with no training, using a DeBERTa-v3 NLI model.</p>
       </a>
 
-        <a href="/ner.html" class="demo-card" style="--i: 2">
+        <a href="/decision.html" class="demo-card" style="--i: 2">
+        <span class="badge experimental">New</span>
+        <h3>Decision Model</h3>
+        <p>Answer multiple typed questions (choice, yes/no, scale) about text in one local request with GLiClass v4 Edge.</p>
+      </a>
+
+        <a href="/ner.html" class="demo-card" style="--i: 3">
         <h3>Named Entity Recognition</h3>
         <p>Extract people, organizations and locations with DistilBERT, or entity types you name with GLiNER.</p>
       </a>
 
-        <a href="/pii.html" class="demo-card" style="--i: 3">
+        <a href="/pii.html" class="demo-card" style="--i: 4">
         <h3>PII Detection &amp; Redaction</h3>
         <p>Find and redact names, emails, phone numbers, card numbers and more with a PII-tuned GLiNER model.</p>
       </a>
 
-        <a href="/prompt-injection.html" class="demo-card" style="--i: 4">
+        <a href="/prompt-injection.html" class="demo-card" style="--i: 5">
         <h3>Prompt-Injection Detection</h3>
         <p>Catch inputs that try to override an LLM's instructions, with a local DeBERTa-v3 guardrail.</p>
       </a>
 
-        <a href="/rerank.html" class="demo-card" style="--i: 5">
+        <a href="/rerank.html" class="demo-card" style="--i: 6">
         <span class="badge experimental">New</span>
         <h3>Search Reranking</h3>
         <p>Reorder documents by relevance to a query with MiniLM or the multilingual bge-reranker-v2-m3, side by side.</p>
       </a>
 
-        <a href="/translation.html" class="demo-card" style="--i: 6">
+        <a href="/translation.html" class="demo-card" style="--i: 7">
         <h3>Translation</h3>
         <p>Translate English to French, German, or Spanish using MarianMT.</p>
       </a>
 
-        <a href="/grammar.html" class="demo-card" style="--i: 7">
+        <a href="/grammar.html" class="demo-card" style="--i: 8">
         <h3>Grammar Correction</h3>
         <p>Fix grammatical errors in text using CoEdit (Grammarly T5).</p>
       </a>
 
-        <a href="/summarization.html" class="demo-card" style="--i: 8">
+        <a href="/summarization.html" class="demo-card" style="--i: 9">
         <h3>Summarization</h3>
         <p>Summarize long text using BART — streamed token by token.</p>
       </a>
 
-        <a href="/text2sql.html" class="demo-card" style="--i: 9">
+        <a href="/text2sql.html" class="demo-card" style="--i: 10">
         <h3>Text to SQL</h3>
         <p>Generate SQL queries from natural language using T5 — query the Chinook database live.</p>
       </a>
 
-        <a href="/gpt2.html" class="demo-card" style="--i: 10">
+        <a href="/gpt2.html" class="demo-card" style="--i: 11">
         <h3>Text Generation</h3>
         <p>Generate text with GPT-2, SmolLM2, or Qwen2.5 — pure ONNX Runtime, streamed token by token.</p>
       </a>
