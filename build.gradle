@@ -8,7 +8,7 @@
 // declared by that BOM; overriding Quarkus requires a matching local quarkus-inference4j-bom snapshot.
 def resolvedInference4jVersion = findProperty('inference4jVersion')
 	?: findProperty('inference4jLocalVersion')
-	?: '0.16.0'
+	?: '0.16.1'
 
 ext {
 	inference4jGroup = 'io.github.inference4j'

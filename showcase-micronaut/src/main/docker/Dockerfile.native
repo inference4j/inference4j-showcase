@@ -1,0 +1,28 @@
+# Requires inference4j-micronaut >= 0.16.1 for automatic Linux AWT/Java2D/HarfBuzz native metadata.
+FROM quay.io/quarkus/ubi9-quarkus-mandrel-builder-image:jdk-25 AS builder
+WORKDIR /build
+COPY build/install/showcase-micronaut/lib /build/lib
+RUN native-image \
+    --no-fallback \
+    -H:+ReportExceptionStackTraces \
+    -J-Xmx6g \
+    -cp "/build/lib/*" \
+    -o /build/application \
+    net.inference4j.showcase.micronaut.Inference4jShowcaseMicronautApplication \
+    && mkdir -p /build/native-libs \
+    && cp /build/*.so /build/native-libs/
+
+FROM registry.access.redhat.com/ubi9/ubi-minimal:9.9
+RUN microdnf install -y freetype fontconfig expat libstdc++ dejavu-sans-fonts \
+    && microdnf clean all
+WORKDIR /work/
+RUN mkdir -p /work/lib /work/conf/fonts \
+    && chown -R 1001:root /work \
+    && chmod -R "g+rwX" /work
+COPY --from=builder --chown=1001:root --chmod=0755 /build/application /work/application
+COPY --from=builder --chown=1001:root --chmod=0755 /build/native-libs/ /work/
+
+EXPOSE 8080
+USER 1001
+
+ENTRYPOINT ["./application", "-Djava.library.path=/work", "-Djava.home=/work", "-Djava.awt.headless=true"]

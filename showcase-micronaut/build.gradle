@@ -3,13 +3,18 @@ plugins {
 	id 'application'
 }
 
+def nativeBuild = project.hasProperty('native')
+
 dependencies {
 	implementation platform("io.micronaut.platform:micronaut-platform:${rootProject.ext.micronautVersion}")
 	annotationProcessor platform("io.micronaut.platform:micronaut-platform:${rootProject.ext.micronautVersion}")
 	annotationProcessor 'io.micronaut:micronaut-inject-java'
+	annotationProcessor 'io.micronaut:micronaut-graal'
 
 	implementation project(':showcase-core')
-	implementation project(':showcase-genai')
+	if (!nativeBuild) {
+		implementation project(':showcase-genai')
+	}
 	implementation "${rootProject.ext.inference4jGroup}:inference4j-micronaut:${rootProject.ext.inference4jVersion}"
 	implementation 'io.micronaut:micronaut-http-server-netty'
 	implementation 'io.micronaut:micronaut-websocket'

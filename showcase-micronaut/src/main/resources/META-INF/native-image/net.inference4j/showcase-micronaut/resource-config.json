@@ -1,0 +1,9 @@
+{
+  "resources": {
+    "includes": [
+      { "pattern": "\\Qapplication.yml\\E" },
+      { "pattern": "META-INF/resources/.*" },
+      { "pattern": "chinook/.*\\.sql" }
+    ]
+  }
+}

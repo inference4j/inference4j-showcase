@@ -9,10 +9,10 @@ Interactive demos of [inference4j](https://github.com/inference4j/inference4j) â
 | Module | Purpose |
 |--------|---------|
 | `showcase-core` | Pure-Java services, `LoadedModelCache`, `InferenceTimer`, `Accelerators`, `ChinookDatabase`, `GenaiGateway` SPI, shared `META-INF/resources/` web UI, and `ShowcaseContractTestSuite` (`testFixtures`) |
-| `showcase-genai` | `OnnxGenaiGateway` backed by `inference4j-genai` (`onnxruntime-genai`), omitted automatically under Quarkus `-Pnative` |
+| `showcase-genai` | `OnnxGenaiGateway` backed by `inference4j-genai` (`onnxruntime-genai`), omitted automatically under Quarkus and Micronaut `-Pnative` |
 | `showcase-boot` | Spring Boot 4.1.1 adapter (`/inference4j/` dashboard, `/actuator/health`, `/actuator/models`) |
 | `showcase-quarkus` | Quarkus 3.40.2.1 LTS adapter (`/q/inference4j/` dashboard, `/q/health/ready`, JVM + `-Pnative` profile) |
-| `showcase-micronaut` | Micronaut 4.10.28 adapter (`/inference4j/` dashboard, `/health`, `/models`) |
+| `showcase-micronaut` | Micronaut 4.10.28 adapter (`/inference4j/` dashboard, `/health`, `/models`, JVM + `-Pnative` profile) |
 | `inference4j-rag/rag-core` | Pure-Java LangChain4j RAG services, shared `META-INF/resources/` UI, media fixtures, and `RagContractTestSuite` |
 | `inference4j-rag/rag-boot` | Spring Boot 4.1.1 RAG app (port 8081) |
 | `inference4j-rag/rag-quarkus` | Quarkus 3.40.2.1 RAG app (port 8081) |
@@ -61,6 +61,17 @@ docker build -f showcase-quarkus/src/main/docker/Dockerfile.native \
   -t inference4j-showcase-quarkus:native showcase-quarkus
 ```
 
+### Micronaut native profile (`-Pnative`)
+
+Omits `:showcase-genai` (returning HTTP `501` for `onnxruntime-genai` routes) and compiles a Mandrel JDK 25 native image with automatic Linux AWT/Java2D/ImageIO/HarfBuzz metadata. Requires `inference4j >= 0.16.1`:
+
+```bash
+./gradlew :showcase-micronaut:installDist -Pnative
+
+docker build -f showcase-micronaut/src/main/docker/Dockerfile.native \
+  -t inference4j-showcase-micronaut:native showcase-micronaut
+```
+
 ### Verification
 
 ```bash
@@ -69,7 +80,7 @@ docker build -f showcase-quarkus/src/main/docker/Dockerfile.native \
 
 ### Testing local snapshots
 
-Dependencies resolve released Maven Central artifacts (`io.github.inference4j:*:0.16.0` and `io.quarkiverse.inference4j:*:1.0.0`) by default (`mavenLocal()` only resolves `-SNAPSHOT` versions). To test unreleased snapshots published to `~/.m2`:
+Dependencies resolve released Maven Central artifacts (`io.github.inference4j:*:0.16.1` and `io.quarkiverse.inference4j:*:1.0.0`) by default (`mavenLocal()` only resolves `-SNAPSHOT` versions). To test unreleased snapshots published to `~/.m2`:
 
 ```bash
 # Non-Quarkus modules (core, Spring Boot, Micronaut)
