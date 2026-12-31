@@ -17,6 +17,7 @@ import net.inference4j.showcase.core.ChinookDatabase;
 import net.inference4j.showcase.core.GenaiGateway;
 import net.inference4j.showcase.core.InferenceTimer;
 import net.inference4j.showcase.core.LoadedModelCache;
+import net.inference4j.showcase.core.UnsupportedGenaiGateway;
 import net.inference4j.showcase.core.audio.LiveTranscriptionService;
 import net.inference4j.showcase.core.audio.SpeechToTextService;
 import net.inference4j.showcase.core.audio.TextToSpeechService;
@@ -41,7 +42,6 @@ import net.inference4j.showcase.core.vision.PoseDetectionService;
 import net.inference4j.showcase.core.vision.SegmentationService;
 import net.inference4j.showcase.core.vision.TextDetectionService;
 import net.inference4j.showcase.core.vision.VisualSearchService;
-import net.inference4j.showcase.genai.OnnxGenaiGateway;
 
 @Factory
 public class ShowcaseMicronautFactory {
@@ -70,7 +70,17 @@ public class ShowcaseMicronautFactory {
 
 	@Singleton
 	GenaiGateway genaiGateway(LoadedModelCache cache, InferenceTimer timer) {
-		return new OnnxGenaiGateway(cache, timer);
+		try {
+			Class<?> impl = Class.forName("net.inference4j.showcase.genai.OnnxGenaiGateway");
+			return (GenaiGateway) impl.getConstructor(LoadedModelCache.class, InferenceTimer.class)
+				.newInstance(cache, timer);
+		}
+		catch (ClassNotFoundException e) {
+			return new UnsupportedGenaiGateway();
+		}
+		catch (ReflectiveOperationException e) {
+			throw new IllegalStateException("Failed to initialize OnnxGenaiGateway", e);
+		}
 	}
 
 	@Singleton
