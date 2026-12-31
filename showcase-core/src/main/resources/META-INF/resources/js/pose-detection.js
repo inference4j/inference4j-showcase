@@ -141,9 +141,9 @@ function renderPeople(list) {
       </div>
       <div class="pose-angles">
         ${p.angles.map(a => `
-          <div class="pose-angle${a.degrees === null ? ' pose-angle--hidden' : ''}">
+          <div class="pose-angle${a.degrees == null ? ' pose-angle--hidden' : ''}">
             <span class="pose-angle-name">${a.name}</span>
-            <span class="pose-angle-value">${a.degrees === null ? '—' : a.degrees + '°'}</span>
+            <span class="pose-angle-value">${a.degrees == null ? '—' : a.degrees + '°'}</span>
           </div>`).join('')}
       </div>
     </div>`).join('');
