@@ -43,6 +43,14 @@ public class InferenceTimer {
 	/** Opens a request-scoped timing collector on the current thread. Close in a {@code finally} block / filter. */
 	public RequestScope openRequestScope() {
 		List<Timing> previous = REQUEST_TIMINGS.get();
+		if (!enabled) {
+			REQUEST_TIMINGS.remove();
+			return () -> {
+				if (previous != null) {
+					REQUEST_TIMINGS.set(previous);
+				}
+			};
+		}
 		List<Timing> current = new ArrayList<>();
 		REQUEST_TIMINGS.set(current);
 		return () -> {
@@ -53,6 +61,14 @@ public class InferenceTimer {
 				REQUEST_TIMINGS.set(previous);
 			}
 		};
+	}
+
+	/** Records a cold model load in the active request scope (if any) so {@code Server-Timing} exposes it. */
+	public static void recordModelLoad(String model, long nanos) {
+		List<Timing> timings = REQUEST_TIMINGS.get();
+		if (timings != null) {
+			timings.add(new Timing("model_load", model, nanos));
+		}
 	}
 
 	/** Formats the current request scope's timings as an RFC {@code Server-Timing} header, or {@code null} if empty. */

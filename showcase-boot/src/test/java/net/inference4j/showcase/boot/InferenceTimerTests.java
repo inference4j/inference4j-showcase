@@ -1,5 +1,6 @@
 package net.inference4j.showcase.boot;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -7,6 +8,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import net.inference4j.showcase.core.InferenceTimer;
+import net.inference4j.showcase.core.LoadedModelCache;
 import net.inference4j.showcase.core.nlp.RerankService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -103,6 +105,36 @@ class InferenceTimerTests {
 		assertThat(messages()).singleElement(STRING)
 			.matches("inference task=live-transcription model=moonshine-small session calls=21 ms=\\d+\\.\\d "
 					+ "mean_ms=\\d+\\.\\d p95_ms=\\d+\\.\\d max_ms=\\d+\\.\\d audio_s=10\\.0 rtf=\\d+\\.\\d{3}");
+	}
+
+	@Test
+	void modelLoadIsRecordedOnlyOnCacheMiss() {
+		var timer = new InferenceTimer(true);
+		var cache = new LoadedModelCache(null, Duration.ofMinutes(10), false);
+		try (InferenceTimer.RequestScope ignored = timer.openRequestScope()) {
+			cache.get("sentiment", () -> "m");
+			timer.time("sentiment", "distilbert", () -> "ok");
+
+			assertThat(InferenceTimer.serverTimingHeader()).matches(
+					"model_load;dur=\\d+\\.\\d;desc=\"sentiment\", sentiment;dur=\\d+\\.\\d;desc=\"distilbert\"");
+		}
+		try (InferenceTimer.RequestScope ignored = timer.openRequestScope()) {
+			cache.get("sentiment", () -> "m");
+			timer.time("sentiment", "distilbert", () -> "ok");
+
+			assertThat(InferenceTimer.serverTimingHeader())
+				.matches("sentiment;dur=\\d+\\.\\d;desc=\"distilbert\"");
+		}
+	}
+
+	@Test
+	void disabledTimerIgnoresModelLoads() {
+		var timer = new InferenceTimer(false);
+		var cache = new LoadedModelCache(null, Duration.ofMinutes(10), false);
+		try (InferenceTimer.RequestScope ignored = timer.openRequestScope()) {
+			cache.get("sentiment", () -> "m");
+			assertThat(InferenceTimer.serverTimingHeader()).isNull();
+		}
 	}
 
 	@Test

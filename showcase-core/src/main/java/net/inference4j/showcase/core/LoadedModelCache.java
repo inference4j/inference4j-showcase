@@ -65,7 +65,9 @@ public class LoadedModelCache implements AutoCloseable {
 			log.info("Loading model: {}", k);
 			long start = System.nanoTime();
 			Object model = factory.get();
-			log.info("Model loaded: {} in {} ms", k, (System.nanoTime() - start) / 1_000_000);
+			long nanos = System.nanoTime() - start;
+			log.info("Model loaded: {} in {} ms", k, nanos / 1_000_000);
+			InferenceTimer.recordModelLoad(k, nanos);
 			return new CacheEntry(model);
 		});
 		return (T) entry.model;

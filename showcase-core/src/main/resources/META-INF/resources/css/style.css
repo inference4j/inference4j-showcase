@@ -276,6 +276,7 @@ textarea:focus {
 .actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 1rem;
   margin-top: 1rem;
 }
@@ -507,6 +508,54 @@ textarea:focus {
 
 .error-msg.visible {
   display: block;
+}
+
+.loading-status {
+  display: none;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.loading-status.visible {
+  display: inline;
+}
+
+.timing-bar {
+  display: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+}
+
+.timing-bar.visible {
+  display: flex;
+}
+
+.timing-pill {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+.timing-cold {
+  color: var(--accent);
+  background: rgba(79, 70, 229, 0.08);
+  border-color: rgba(79, 70, 229, 0.25);
+}
+
+.timing-infer {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.timing-hint {
+  color: var(--text-muted);
 }
 
 /* -- Footer -- */
